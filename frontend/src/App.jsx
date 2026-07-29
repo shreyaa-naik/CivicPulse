@@ -25,7 +25,7 @@ function App() {
   };
   // Authentication State
   const [user, setUser] = useState(null);
-  const [authMode, setAuthMode] = useState('login'); // 'login' or 'register'
+  const [authMode, setAuthMode] = useState(null); // 'login', 'register', or null (landing page)
   
   // Auth Form State
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
@@ -1297,380 +1297,716 @@ function App() {
     // If authMode is set to login or register, show auth form, otherwise show landing page
     if (authMode === 'login' || authMode === 'register') {
       return (
-        <div className="auth-container" style={{
+        <div style={{
           minHeight: '100vh',
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '20px',
-          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+          background: 'linear-gradient(135deg, #f0fdf4 0%, #dbeafe 50%, #f0fdf4 100%)',
+          fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
         }}>
-          <div className="auth-card" style={{
-            backgroundColor: 'white',
-            padding: '40px',
-            borderRadius: '20px',
-            boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
-            width: '100%',
-            maxWidth: '450px',
-            boxSizing: 'border-box'
+          {/* LEFT SIDE - 40% */}
+          <div style={{
+            width: '40%',
+            padding: '3rem',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.05) 0%, rgba(59, 130, 246, 0.05) 100%)',
+            position: 'relative',
+            overflow: 'hidden'
           }}>
-            <div className="auth-header" style={{ textAlign: 'center', marginBottom: '30px' }}>
-              <div className="auth-logo" style={{
-                fontSize: '28px',
-                fontWeight: '800',
-                color: '#667eea',
-                letterSpacing: '-1px',
-                marginBottom: '8px'
-              }}>
-                CivicPulse
-              </div>
-              <div className="auth-subtitle" style={{ color: '#64748b', fontSize: '14px' }}>
-                {authMode === 'login' ? 'Sign in to your account' : 'Create a new account'}
-              </div>
+            {/* Logo */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', zIndex: 1 }}>
+              <span style={{ fontSize: '2.5rem', filter: 'drop-shadow(0 2px 8px rgba(34, 197, 94, 0.3))' }}>🏛️</span>
+              <span style={{ 
+                fontSize: '1.75rem', 
+                fontWeight: '800', 
+                background: 'linear-gradient(135deg, #22c55e 0%, #3b82f6 50%, #8b5cf6 100%)', 
+                WebkitBackgroundClip: 'text', 
+                WebkitTextFillColor: 'transparent',
+                letterSpacing: '-0.02em'
+              }}>CivicPulse</span>
             </div>
 
-            {authError && (
-              <div style={{
-                backgroundColor: '#fee2e2',
-                color: '#dc2626',
-                padding: '12px',
-                borderRadius: '8px',
-                marginBottom: '20px',
-                fontSize: '14px'
-              }}>
-                {authError}
-              </div>
-            )}
+            {/* Content */}
+            <div style={{ zIndex: 1 }}>
+              {authMode === 'login' ? (
+                <>
+                  <div style={{ 
+                    display: 'inline-block', 
+                    padding: '0.5rem 1.25rem', 
+                    background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(59, 130, 246, 0.15))',
+                    borderRadius: '2rem',
+                    marginBottom: '1.5rem',
+                    border: '1px solid rgba(34, 197, 94, 0.3)'
+                  }}>
+                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#22c55e' }}>✨ Welcome Back</span>
+                  </div>
+                  <h1 style={{ 
+                    fontSize: '2.75rem', 
+                    fontWeight: '800', 
+                    lineHeight: '1.2', 
+                    marginBottom: '1rem',
+                    color: '#1e293b'
+                  }}>
+                    Log in to your<br />CivicPulse Account
+                  </h1>
+                  <p style={{ 
+                    fontSize: '1.1rem', 
+                    color: '#64748b', 
+                    marginBottom: '2.5rem', 
+                    lineHeight: '1.6',
+                    maxWidth: '400px'
+                  }}>
+                    Access your dashboard to report, manage and resolve civic issues efficiently.
+                  </p>
 
-            {authSuccess && (
-              <div style={{
-                backgroundColor: '#d1fae5',
-                color: '#059669',
-                padding: '12px',
-                borderRadius: '8px',
-                marginBottom: '20px',
-                fontSize: '14px'
-              }}>
-                {authSuccess}
-              </div>
-            )}
-
-            {authMode === 'login' ? (
-              <form onSubmit={handleLoginSubmit}>
-                <div style={{ marginBottom: '20px' }}>
-                  <label style={{
-                    display: 'block',
-                    fontWeight: '600',
-                    fontSize: '14px',
-                    color: '#1e293b',
-                    marginBottom: '8px'
-                  }}>
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    value={loginForm.email}
-                    onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
-                    required
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      borderRadius: '8px',
-                      border: '1px solid #e2e8f0',
-                      fontSize: '15px',
-                      color: '#1e293b',
-                      backgroundColor: 'white',
-                      boxSizing: 'border-box',
-                      outline: 'none'
-                    }}
-                  />
-                </div>
-                <div style={{ marginBottom: '24px' }}>
-                  <label style={{
-                    display: 'block',
-                    fontWeight: '600',
-                    fontSize: '14px',
-                    color: '#1e293b',
-                    marginBottom: '8px'
-                  }}>
-                    Password
-                  </label>
-                  <input
-                    type="password"
-                    value={loginForm.password}
-                    onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                    required
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      borderRadius: '8px',
-                      border: '1px solid #e2e8f0',
-                      fontSize: '15px',
-                      color: '#1e293b',
-                      backgroundColor: 'white',
-                      boxSizing: 'border-box',
-                      outline: 'none'
-                    }}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  style={{
-                    width: '100%',
-                    padding: '14px',
-                    backgroundColor: '#667eea',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '10px',
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    cursor: isLoading ? 'not-allowed' : 'pointer',
-                    opacity: isLoading ? 0.6 : 1,
-                    transition: 'all 0.2s ease'
-                  }}
-                >
-                  {isLoading ? 'Signing in...' : 'Sign In'}
-                </button>
-              </form>
-            ) : (
-              <form onSubmit={handleRegisterSubmit}>
-                <div style={{ marginBottom: '20px' }}>
-                  <label style={{
-                    display: 'block',
-                    fontWeight: '600',
-                    fontSize: '14px',
-                    color: '#1e293b',
-                    marginBottom: '8px'
-                  }}>
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    value={registerForm.fullName}
-                    onChange={(e) => setRegisterForm({ ...registerForm, fullName: e.target.value })}
-                    required
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      borderRadius: '8px',
-                      border: '1px solid #e2e8f0',
-                      fontSize: '15px',
-                      color: '#1e293b',
-                      backgroundColor: 'white',
-                      boxSizing: 'border-box',
-                      outline: 'none'
-                    }}
-                  />
-                </div>
-                <div style={{ marginBottom: '20px' }}>
-                  <label style={{
-                    display: 'block',
-                    fontWeight: '600',
-                    fontSize: '14px',
-                    color: '#1e293b',
-                    marginBottom: '8px'
-                  }}>
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    value={registerForm.email}
-                    onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
-                    required
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      borderRadius: '8px',
-                      border: '1px solid #e2e8f0',
-                      fontSize: '15px',
-                      color: '#1e293b',
-                      backgroundColor: 'white',
-                      boxSizing: 'border-box',
-                      outline: 'none'
-                    }}
-                  />
-                </div>
-                <div style={{ marginBottom: '20px' }}>
-                  <label style={{
-                    display: 'block',
-                    fontWeight: '600',
-                    fontSize: '14px',
-                    color: '#1e293b',
-                    marginBottom: '8px'
-                  }}>
-                    Password
-                  </label>
-                  <input
-                    type="password"
-                    value={registerForm.password}
-                    onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
-                    required
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      borderRadius: '8px',
-                      border: '1px solid #e2e8f0',
-                      fontSize: '15px',
-                      color: '#1e293b',
-                      backgroundColor: 'white',
-                      boxSizing: 'border-box',
-                      outline: 'none'
-                    }}
-                  />
-                </div>
-                <div style={{ marginBottom: '20px' }}>
-                  <label style={{
-                    display: 'block',
-                    fontWeight: '600',
-                    fontSize: '14px',
-                    color: '#1e293b',
-                    marginBottom: '8px'
-                  }}>
-                    Phone
-                  </label>
-                  <input
-                    type="tel"
-                    value={registerForm.phone}
-                    onChange={(e) => setRegisterForm({ ...registerForm, phone: e.target.value })}
-                    required
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      borderRadius: '8px',
-                      border: '1px solid #e2e8f0',
-                      fontSize: '15px',
-                      color: '#1e293b',
-                      backgroundColor: 'white',
-                      boxSizing: 'border-box',
-                      outline: 'none'
-                    }}
-                  />
-                </div>
-                <div style={{ marginBottom: '20px' }}>
-                  <label style={{
-                    display: 'block',
-                    fontWeight: '600',
-                    fontSize: '14px',
-                    color: '#1e293b',
-                    marginBottom: '8px'
-                  }}>
-                    District
-                  </label>
-                  <select
-                    value={registerForm.district}
-                    onChange={(e) => setRegisterForm({ ...registerForm, district: e.target.value, area: '' })}
-                    required
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      borderRadius: '8px',
-                      border: '1px solid #e2e8f0',
-                      fontSize: '15px',
-                      color: '#1e293b',
-                      backgroundColor: 'white',
-                      boxSizing: 'border-box',
-                      outline: 'none'
-                    }}
-                  >
-                    <option value="">Select District</option>
-                    {Object.keys(districtAreaMap).map(district => (
-                      <option key={district} value={district}>{district}</option>
+                  {/* Feature Rows */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    {[
+                      { icon: '🔒', title: 'Secure & Safe', desc: 'Bank-level security for your data' },
+                      { icon: '⚡', title: 'Quick Access', desc: 'Instant access to your dashboard' },
+                      { icon: '👥', title: 'Role-Based Dashboards', desc: 'Personalized experience for your role' },
+                      { icon: '🔔', title: 'Real-time Updates', desc: 'Stay informed with live notifications' }
+                    ].map((feature, idx) => (
+                      <div key={idx} style={{ 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        gap: '1rem',
+                        padding: '1rem',
+                        background: 'rgba(255, 255, 255, 0.7)',
+                        borderRadius: '1rem',
+                        backdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(255, 255, 255, 0.5)',
+                        transition: 'all 0.3s ease'
+                      }}>
+                        <span style={{ fontSize: '1.75rem' }}>{feature.icon}</span>
+                        <div>
+                          <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#1e293b' }}>{feature.title}</div>
+                          <div style={{ fontSize: '0.85rem', color: '#64748b' }}>{feature.desc}</div>
+                        </div>
+                      </div>
                     ))}
-                  </select>
-                </div>
-                <div style={{ marginBottom: '24px' }}>
-                  <label style={{
-                    display: 'block',
-                    fontWeight: '600',
-                    fontSize: '14px',
-                    color: '#1e293b',
-                    marginBottom: '8px'
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div style={{ 
+                    display: 'inline-block', 
+                    padding: '0.5rem 1.25rem', 
+                    background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(59, 130, 246, 0.15))',
+                    borderRadius: '2rem',
+                    marginBottom: '1.5rem',
+                    border: '1px solid rgba(34, 197, 94, 0.3)'
                   }}>
-                    Area
-                  </label>
-                  <select
-                    value={registerForm.area}
-                    onChange={(e) => setRegisterForm({ ...registerForm, area: e.target.value })}
-                    required
-                    disabled={!registerForm.district}
-                    style={{
-                      width: '100%',
-                      padding: '12px 16px',
-                      borderRadius: '8px',
-                      border: '1px solid #e2e8f0',
-                      fontSize: '15px',
-                      color: '#1e293b',
-                      backgroundColor: 'white',
-                      boxSizing: 'border-box',
-                      outline: 'none',
-                      opacity: !registerForm.district ? 0.6 : 1
-                    }}
-                  >
-                    <option value="">Select Area</option>
-                    {registerForm.district && districtAreaMap[registerForm.district]?.map(area => (
-                      <option key={area} value={area}>{area}</option>
-                    ))}
-                  </select>
-                </div>
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  style={{
-                    width: '100%',
-                    padding: '14px',
-                    backgroundColor: '#667eea',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '10px',
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    cursor: isLoading ? 'not-allowed' : 'pointer',
-                    opacity: isLoading ? 0.6 : 1,
-                    transition: 'all 0.2s ease'
-                  }}
-                >
-                  {isLoading ? 'Creating account...' : 'Create Account'}
-                </button>
-              </form>
-            )}
+                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#22c55e' }}>✨ Create Account</span>
+                  </div>
+                  <h1 style={{ 
+                    fontSize: '2.75rem', 
+                    fontWeight: '800', 
+                    lineHeight: '1.2', 
+                    marginBottom: '1rem',
+                    color: '#1e293b'
+                  }}>
+                    Join CivicPulse
+                  </h1>
+                  <p style={{ 
+                    fontSize: '1.1rem', 
+                    color: '#64748b', 
+                    marginBottom: '2.5rem', 
+                    lineHeight: '1.6',
+                    maxWidth: '400px'
+                  }}>
+                    Create your account and help build better communities together.
+                  </p>
 
-            <div style={{ marginTop: '24px', textAlign: 'center' }}>
-              <button
-                onClick={() => {
-                  setAuthMode(authMode === 'login' ? 'register' : 'login');
-                  setAuthError('');
-                  setAuthSuccess('');
-                }}
-                style={{
-                  backgroundColor: 'transparent',
-                  border: 'none',
-                  color: '#667eea',
-                  fontSize: '14px',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                  textDecoration: 'underline'
-                }}
-              >
-                {authMode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
-              </button>
-              <button
-                onClick={() => setAuthMode(null)}
-                style={{
-                  display: 'block',
-                  marginTop: '16px',
-                  backgroundColor: 'transparent',
-                  border: 'none',
-                  color: '#64748b',
-                  fontSize: '14px',
-                  cursor: 'pointer',
-                  width: '100%'
-                }}
-              >
-                ← Back to Home
-              </button>
+                  {/* Feature Cards */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                    {[
+                      { icon: '🌟', title: 'Make a Difference' },
+                      { icon: '📊', title: 'Track Progress' },
+                      { icon: '🔍', title: 'Easy & Transparent' },
+                      { icon: '🛡️', title: 'Secure & Reliable' }
+                    ].map((feature, idx) => (
+                      <div key={idx} style={{ 
+                        padding: '1.25rem',
+                        background: 'rgba(255, 255, 255, 0.7)',
+                        borderRadius: '1rem',
+                        backdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(255, 255, 255, 0.5)',
+                        textAlign: 'center',
+                        transition: 'all 0.3s ease'
+                      }}>
+                        <span style={{ fontSize: '2rem', display: 'block', marginBottom: '0.5rem' }}>{feature.icon}</span>
+                        <div style={{ fontSize: '0.9rem', fontWeight: '700', color: '#1e293b' }}>{feature.title}</div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
+
+            {/* Smart City Illustration */}
+            <div style={{ 
+              position: 'relative',
+              height: '200px',
+              zIndex: 1
+            }}>
+              <svg viewBox="0 0 400 200" style={{ width: '100%', height: '100%' }}>
+                {/* Ground */}
+                <rect x="0" y="160" width="400" height="40" fill="#86efac" opacity="0.3"/>
+                
+                {/* Buildings */}
+                <rect x="20" y="80" width="60" height="80" fill="#3b82f6" opacity="0.2" rx="4"/>
+                <rect x="90" y="60" width="50" height="100" fill="#22c55e" opacity="0.2" rx="4"/>
+                <rect x="150" y="70" width="70" height="90" fill="#8b5cf6" opacity="0.2" rx="4"/>
+                <rect x="230" y="50" width="55" height="110" fill="#3b82f6" opacity="0.2" rx="4"/>
+                <rect x="295" y="75" width="65" height="85" fill="#22c55e" opacity="0.2" rx="4"/>
+                
+                {/* Windows */}
+                {[20, 90, 150, 230, 295].map((x, i) => (
+                  <g key={i}>
+                    {[0, 1, 2].map((row) => (
+                      <rect key={row} x={x + 8} y={80 + row * 25} width="8" height="12" fill="white" opacity="0.4" rx="1"/>
+                    ))}
+                  </g>
+                ))}
+                
+                {/* Trees */}
+                <circle cx="50" cy="150" r="15" fill="#22c55e" opacity="0.4"/>
+                <rect x="47" y="150" width="6" height="15" fill="#8b4513" opacity="0.3"/>
+                <circle cx="350" cy="145" r="18" fill="#22c55e" opacity="0.4"/>
+                <rect x="347" y="145" width="6" height="18" fill="#8b4513" opacity="0.3"/>
+                
+                {/* Bench */}
+                <rect x="180" y="155" width="40" height="8" fill="#8b4513" opacity="0.3" rx="2"/>
+                <rect x="180" y="163" width="4" height="5" fill="#8b4513" opacity="0.3"/>
+                <rect x="216" y="163" width="4" height="5" fill="#8b4513" opacity="0.3"/>
+                
+                {/* Street Lights */}
+                <rect x="120" y="120" width="3" height="40" fill="#64748b" opacity="0.3"/>
+                <circle cx="121.5" cy="115" r="6" fill="#fbbf24" opacity="0.4"/>
+                <rect x="280" y="115" width="3" height="45" fill="#64748b" opacity="0.3"/>
+                <circle cx="281.5" cy="110" r="6" fill="#fbbf24" opacity="0.4"/>
+                
+                {/* Park Area */}
+                <ellipse cx="320" cy="155" rx="30" ry="15" fill="#86efac" opacity="0.3"/>
+              </svg>
+            </div>
+
+            {/* Floating Background Elements */}
+            <div style={{ 
+              position: 'absolute',
+              top: '10%',
+              left: '5%',
+              fontSize: '4rem',
+              opacity: 0.1,
+              animation: 'float 6s ease-in-out infinite'
+            }}>🏙️</div>
+            <div style={{ 
+              position: 'absolute',
+              bottom: '20%',
+              right: '10%',
+              fontSize: '3rem',
+              opacity: 0.1,
+              animation: 'float 5s ease-in-out infinite 1s'
+            }}>🌳</div>
           </div>
+
+          {/* RIGHT SIDE - 60% */}
+          <div style={{
+            width: '60%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '3rem',
+            position: 'relative'
+          }}>
+            {/* Glass Card */}
+            <div style={{
+              width: '100%',
+              maxWidth: '500px',
+              padding: '3rem',
+              background: 'rgba(255, 255, 255, 0.85)',
+              backdropFilter: 'blur(20px)',
+              borderRadius: '2rem',
+              boxShadow: '0 25px 50px rgba(0, 0, 0, 0.1)',
+              border: '1px solid rgba(255, 255, 255, 0.8)',
+              position: 'relative',
+              overflow: 'hidden'
+            }}>
+              {/* Decorative Gradient */}
+              <div style={{
+                position: 'absolute',
+                top: '-50%',
+                right: '-50%',
+                width: '100%',
+                height: '100%',
+                background: 'radial-gradient(circle, rgba(34, 197, 94, 0.1) 0%, transparent 70%)',
+                pointerEvents: 'none'
+              }}/>
+
+              {/* Card Header */}
+              <div style={{ textAlign: 'center', marginBottom: '2rem', position: 'relative', zIndex: 1 }}>
+                <div style={{ 
+                  fontSize: '3rem', 
+                  marginBottom: '1rem',
+                  filter: 'drop-shadow(0 4px 8px rgba(34, 197, 94, 0.2))'
+                }}>
+                  {authMode === 'login' ? '🔐' : '👤'}
+                </div>
+                <h2 style={{ 
+                  fontSize: '2rem', 
+                  fontWeight: '800', 
+                  color: '#1e293b',
+                  marginBottom: '0.5rem'
+                }}>
+                  {authMode === 'login' ? 'Login' : 'Sign Up'}
+                </h2>
+                <p style={{ color: '#64748b', fontSize: '0.95rem' }}>
+                  {authMode === 'login' ? 'Enter your credentials to access your account' : 'Fill in your details to create your account'}
+                </p>
+              </div>
+
+              {authError && (
+                <div style={{
+                  backgroundColor: '#fee2e2',
+                  color: '#dc2626',
+                  padding: '1rem',
+                  borderRadius: '0.75rem',
+                  marginBottom: '1.5rem',
+                  fontSize: '0.9rem',
+                  border: '1px solid #fecaca',
+                  position: 'relative',
+                  zIndex: 1
+                }}>
+                  {authError}
+                </div>
+              )}
+
+              {authSuccess && (
+                <div style={{
+                  backgroundColor: '#d1fae5',
+                  color: '#059669',
+                  padding: '1rem',
+                  borderRadius: '0.75rem',
+                  marginBottom: '1.5rem',
+                  fontSize: '0.9rem',
+                  border: '1px solid #a7f3d0',
+                  position: 'relative',
+                  zIndex: 1
+                }}>
+                  {authSuccess}
+                </div>
+              )}
+
+              {authMode === 'login' ? (
+                <form onSubmit={handleLoginSubmit} style={{ position: 'relative', zIndex: 1 }}>
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <label style={{
+                      display: 'block',
+                      fontWeight: '600',
+                      fontSize: '0.9rem',
+                      color: '#1e293b',
+                      marginBottom: '0.5rem'
+                    }}>
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      value={loginForm.email}
+                      onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
+                      required
+                      placeholder="Enter your email"
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem 1rem',
+                        borderRadius: '0.75rem',
+                        border: '1px solid #e2e8f0',
+                        fontSize: '0.95rem',
+                        color: '#1e293b',
+                        backgroundColor: 'white',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                      onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                    />
+                  </div>
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <label style={{
+                      display: 'block',
+                      fontWeight: '600',
+                      fontSize: '0.9rem',
+                      color: '#1e293b',
+                      marginBottom: '0.5rem'
+                    }}>
+                      Password
+                    </label>
+                    <input
+                      type="password"
+                      value={loginForm.password}
+                      onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                      required
+                      placeholder="Enter your password"
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem 1rem',
+                        borderRadius: '0.75rem',
+                        border: '1px solid #e2e8f0',
+                        fontSize: '0.95rem',
+                        color: '#1e293b',
+                        backgroundColor: 'white',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                      onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                    />
+                  </div>
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: '#64748b', cursor: 'pointer' }}>
+                      <input type="checkbox" style={{ cursor: 'pointer' }} />
+                      Remember me
+                    </label>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    style={{
+                      width: '100%',
+                      padding: '1rem',
+                      background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '0.75rem',
+                      fontSize: '1rem',
+                      fontWeight: '700',
+                      cursor: isLoading ? 'not-allowed' : 'pointer',
+                      opacity: isLoading ? 0.6 : 1,
+                      transition: 'all 0.3s ease',
+                      boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)'
+                    }}
+                    onMouseEnter={(e) => !isLoading && (e.target.style.transform = 'translateY(-2px)', e.target.style.boxShadow = '0 6px 20px rgba(34, 197, 94, 0.4)')}
+                    onMouseLeave={(e) => !isLoading && (e.target.style.transform = 'translateY(0)', e.target.style.boxShadow = '0 4px 15px rgba(34, 197, 94, 0.3)')}
+                  >
+                    {isLoading ? 'Signing in...' : 'Login'}
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleRegisterSubmit} style={{ position: 'relative', zIndex: 1 }}>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <label style={{
+                      display: 'block',
+                      fontWeight: '600',
+                      fontSize: '0.9rem',
+                      color: '#1e293b',
+                      marginBottom: '0.5rem'
+                    }}>
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      value={registerForm.fullName}
+                      onChange={(e) => setRegisterForm({ ...registerForm, fullName: e.target.value })}
+                      required
+                      placeholder="Enter your full name"
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem 1rem',
+                        borderRadius: '0.75rem',
+                        border: '1px solid #e2e8f0',
+                        fontSize: '0.95rem',
+                        color: '#1e293b',
+                        backgroundColor: 'white',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                      onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                    />
+                  </div>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <label style={{
+                      display: 'block',
+                      fontWeight: '600',
+                      fontSize: '0.9rem',
+                      color: '#1e293b',
+                      marginBottom: '0.5rem'
+                    }}>
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      value={registerForm.email}
+                      onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
+                      required
+                      placeholder="Enter your email"
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem 1rem',
+                        borderRadius: '0.75rem',
+                        border: '1px solid #e2e8f0',
+                        fontSize: '0.95rem',
+                        color: '#1e293b',
+                        backgroundColor: 'white',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                      onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                    />
+                  </div>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <label style={{
+                      display: 'block',
+                      fontWeight: '600',
+                      fontSize: '0.9rem',
+                      color: '#1e293b',
+                      marginBottom: '0.5rem'
+                    }}>
+                      Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      value={registerForm.phone}
+                      onChange={(e) => setRegisterForm({ ...registerForm, phone: e.target.value })}
+                      required
+                      placeholder="Enter your phone number"
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem 1rem',
+                        borderRadius: '0.75rem',
+                        border: '1px solid #e2e8f0',
+                        fontSize: '0.95rem',
+                        color: '#1e293b',
+                        backgroundColor: 'white',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                      onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                    />
+                  </div>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <label style={{
+                      display: 'block',
+                      fontWeight: '600',
+                      fontSize: '0.9rem',
+                      color: '#1e293b',
+                      marginBottom: '0.5rem'
+                    }}>
+                      District
+                    </label>
+                    <select
+                      value={registerForm.district}
+                      onChange={(e) => setRegisterForm({ ...registerForm, district: e.target.value, area: '' })}
+                      required
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem 1rem',
+                        borderRadius: '0.75rem',
+                        border: '1px solid #e2e8f0',
+                        fontSize: '0.95rem',
+                        color: '#1e293b',
+                        backgroundColor: 'white',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                      onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                    >
+                      <option value="">Select District</option>
+                      {Object.keys(districtAreaMap).map(district => (
+                        <option key={district} value={district}>{district}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <label style={{
+                      display: 'block',
+                      fontWeight: '600',
+                      fontSize: '0.9rem',
+                      color: '#1e293b',
+                      marginBottom: '0.5rem'
+                    }}>
+                      Area
+                    </label>
+                    <select
+                      value={registerForm.area}
+                      onChange={(e) => setRegisterForm({ ...registerForm, area: e.target.value })}
+                      required
+                      disabled={!registerForm.district}
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem 1rem',
+                        borderRadius: '0.75rem',
+                        border: '1px solid #e2e8f0',
+                        fontSize: '0.95rem',
+                        color: '#1e293b',
+                        backgroundColor: 'white',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        transition: 'all 0.2s ease',
+                        opacity: !registerForm.district ? 0.6 : 1
+                      }}
+                      onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                      onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                    >
+                      <option value="">Select Area</option>
+                      {registerForm.district && districtAreaMap[registerForm.district]?.map(area => (
+                        <option key={area} value={area}>{area}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <label style={{
+                      display: 'block',
+                      fontWeight: '600',
+                      fontSize: '0.9rem',
+                      color: '#1e293b',
+                      marginBottom: '0.5rem'
+                    }}>
+                      Password
+                    </label>
+                    <input
+                      type="password"
+                      value={registerForm.password}
+                      onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
+                      required
+                      placeholder="Create a password"
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem 1rem',
+                        borderRadius: '0.75rem',
+                        border: '1px solid #e2e8f0',
+                        fontSize: '0.95rem',
+                        color: '#1e293b',
+                        backgroundColor: 'white',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                      onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                    />
+                  </div>
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <label style={{
+                      display: 'block',
+                      fontWeight: '600',
+                      fontSize: '0.9rem',
+                      color: '#1e293b',
+                      marginBottom: '0.5rem'
+                    }}>
+                      Confirm Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      placeholder="Confirm your password"
+                      style={{
+                        width: '100%',
+                        padding: '0.875rem 1rem',
+                        borderRadius: '0.75rem',
+                        border: '1px solid #e2e8f0',
+                        fontSize: '0.95rem',
+                        color: '#1e293b',
+                        backgroundColor: 'white',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                      onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                    />
+                  </div>
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', fontSize: '0.875rem', color: '#64748b', cursor: 'pointer' }}>
+                      <input type="checkbox" required style={{ cursor: 'pointer', marginTop: '0.25rem' }} />
+                      <span>I agree to the Terms & Conditions and Privacy Policy</span>
+                    </label>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    style={{
+                      width: '100%',
+                      padding: '1rem',
+                      background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '0.75rem',
+                      fontSize: '1rem',
+                      fontWeight: '700',
+                      cursor: isLoading ? 'not-allowed' : 'pointer',
+                      opacity: isLoading ? 0.6 : 1,
+                      transition: 'all 0.3s ease',
+                      boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)'
+                    }}
+                    onMouseEnter={(e) => !isLoading && (e.target.style.transform = 'translateY(-2px)', e.target.style.boxShadow = '0 6px 20px rgba(34, 197, 94, 0.4)')}
+                    onMouseLeave={(e) => !isLoading && (e.target.style.transform = 'translateY(0)', e.target.style.boxShadow = '0 4px 15px rgba(34, 197, 94, 0.3)')}
+                  >
+                    {isLoading ? 'Creating account...' : 'Create Account'}
+                  </button>
+                </form>
+              )}
+
+              <div style={{ marginTop: '1.5rem', textAlign: 'center', position: 'relative', zIndex: 1 }}>
+                <button
+                  onClick={() => {
+                    setAuthMode(authMode === 'login' ? 'register' : 'login');
+                    setAuthError('');
+                    setAuthSuccess('');
+                  }}
+                  style={{
+                    backgroundColor: 'transparent',
+                    border: 'none',
+                    color: '#22c55e',
+                    fontSize: '0.95rem',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease'
+                  }}
+                  onMouseEnter={(e) => e.target.style.textDecoration = 'underline'}
+                  onMouseLeave={(e) => e.target.style.textDecoration = 'none'}
+                >
+                  {authMode === 'login' ? "Don't have an account? Sign Up" : 'Already have an account? Login'}
+                </button>
+              </div>
+            </div>
+
+            {/* Floating Background Elements */}
+            <div style={{ 
+              position: 'absolute',
+              top: '15%',
+              right: '10%',
+              fontSize: '5rem',
+              opacity: 0.05,
+              animation: 'float 7s ease-in-out infinite'
+            }}>🏛️</div>
+            <div style={{ 
+              position: 'absolute',
+              bottom: '20%',
+              left: '15%',
+              fontSize: '4rem',
+              opacity: 0.05,
+              animation: 'float 6s ease-in-out infinite 1.5s'
+            }}>🌆</div>
+          </div>
+
+          {/* CSS Animations */}
+          <style>{`
+            @keyframes float {
+              0%, 100% { transform: translateY(0px) rotate(0deg); }
+              50% { transform: translateY(-20px) rotate(5deg); }
+            }
+          `}</style>
         </div>
       );
     }
