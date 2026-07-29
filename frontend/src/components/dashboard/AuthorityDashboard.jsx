@@ -1710,30 +1710,31 @@ const AuthorityDashboard = ({
       {isMobile && (
         <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: `${spacing.md} ${spacing.lg}`,
-            backgroundColor: 'white',
-            borderBottom: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
-            position: 'fixed',
+            position: 'sticky',
             top: 0,
-            left: 0,
-            right: 0,
-            zIndex: zIndex.sticky,
+            zIndex: 1000,
+            backgroundColor: isDarkMode ? '#0f172a' : '#ffffff',
+            backdropFilter: 'blur(20px)',
+            borderBottom: `1px solid ${isDarkMode ? '#1e293b' : '#e2e8f0'}`,
+            padding: '1.25rem 2rem',
+            transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+            boxShadow: '0 4px 30px rgba(0, 0, 0, 0.05)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: spacing.sm }}>
-            <Shield size={32} color={colors.primary[600]} />
-            <span
-              style={{
-                fontSize: typography.fontSize.lg,
-                fontWeight: typography.fontWeight.bold,
-                color: colors.primary[600],
-              }}
-            >
-              CivicPulse
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <span style={{ fontSize: '2.5rem', filter: 'drop-shadow(0 2px 8px rgba(34, 197, 94, 0.3))' }}>🏛️</span>
+            <span style={{ 
+              fontSize: '1.75rem', 
+              fontWeight: '800', 
+              background: 'linear-gradient(135deg, #22c55e 0%, #3b82f6 50%, #8b5cf6 100%)', 
+              WebkitBackgroundClip: 'text', 
+              WebkitTextFillColor: 'transparent',
+              letterSpacing: '-0.02em',
+              textShadow: '0 2px 10px rgba(34, 197, 94, 0.2)'
+            }}>CivicPulse</span>
           </div>
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -1741,7 +1742,7 @@ const AuthorityDashboard = ({
               backgroundColor: 'transparent',
               border: 'none',
               cursor: 'pointer',
-              padding: spacing.sm,
+              padding: '0.5rem',
             }}
           >
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -1791,17 +1792,17 @@ const AuthorityDashboard = ({
             marginBottom: spacing['2xl'],
           }}
         >
-          <Shield size={40} color={colors.primary[600]} />
+          <span style={{ fontSize: '2.5rem', filter: 'drop-shadow(0 2px 8px rgba(34, 197, 94, 0.3))' }}>🏛️</span>
           <div>
-            <span
-              style={{
-                fontSize: typography.fontSize.xl,
-                fontWeight: typography.fontWeight.bold,
-                color: colors.primary[600],
-              }}
-            >
-              CivicPulse
-            </span>
+            <span style={{ 
+              fontSize: '1.75rem', 
+              fontWeight: '800', 
+              background: 'linear-gradient(135deg, #22c55e 0%, #3b82f6 50%, #8b5cf6 100%)', 
+              WebkitBackgroundClip: 'text', 
+              WebkitTextFillColor: 'transparent',
+              letterSpacing: '-0.02em',
+              textShadow: '0 2px 10px rgba(34, 197, 94, 0.2)'
+            }}>CivicPulse</span>
             <div
               style={{
                 fontSize: typography.fontSize.xs,

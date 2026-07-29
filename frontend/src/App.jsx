@@ -195,9 +195,10 @@ function App() {
       const userId = localStorage.getItem('userId');
       const district = localStorage.getItem('district');
       const area = localStorage.getItem('area');
+      const phone = localStorage.getItem('phone');
 
       if (token && role) {
-        setUser({ token, role, fullName, email, userId, district: district || '', area: area || '' });
+        setUser({ token, role, fullName, email, userId, district: district || '', area: area || '', phone: phone || '' });
       }
     } catch {
       // localStorage access failed, continue without session
@@ -413,6 +414,7 @@ function App() {
           localStorage.setItem('role', data.role);
           localStorage.setItem('district', data.district || '');
           localStorage.setItem('area', data.area || '');
+          localStorage.setItem('phone', data.phone || '');
 
           const loggedInUser = {
             token: data.token,
@@ -421,7 +423,8 @@ function App() {
             email: data.email,
             userId: data.userId,
             district: data.district || '',
-            area: data.area || ''
+            area: data.area || '',
+            phone: data.phone || ''
           };
           setUser(loggedInUser);
           setLoginForm({ email: '', password: '' });
@@ -471,6 +474,11 @@ function App() {
     localStorage.clear();
     setUser(null);
     setActiveTab('overview');
+  };
+
+  // Navigate to Landing Page (keep session active)
+  const handleGoHome = () => {
+    setAuthMode('landing');
   };
 
   // API Call: Get My Issues
@@ -1244,7 +1252,7 @@ function App() {
 
   // Helper date formatter
   const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
+    if (!dateString) return '';
     return new Date(dateString).toLocaleDateString(undefined, {
       year: 'numeric',
       month: 'long',
@@ -1292,8 +1300,8 @@ function App() {
     );
   });
 
-  // 1. RENDER AUTHENTICATION VIEW (Logged Out)
-  if (!user) {
+  // 1. RENDER AUTHENTICATION VIEW (Logged Out) or LANDING PAGE (Logged In but wants to see landing)
+  if (!user || authMode === 'landing') {
     // If authMode is set to login or register, show auth form, otherwise show landing page
     if (authMode === 'login' || authMode === 'register') {
       return (
@@ -1978,6 +1986,24 @@ function App() {
                 >
                   {authMode === 'login' ? "Don't have an account? Sign Up" : 'Already have an account? Login'}
                 </button>
+                <button
+                  onClick={() => setAuthMode(null)}
+                  style={{
+                    display: 'block',
+                    marginTop: '1rem',
+                    backgroundColor: 'transparent',
+                    border: 'none',
+                    color: '#64748b',
+                    fontSize: '0.9rem',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease'
+                  }}
+                  onMouseEnter={(e) => e.target.style.color = '#1e293b'}
+                  onMouseLeave={(e) => e.target.style.color = '#64748b'}
+                >
+                  ← Back to Home
+                </button>
               </div>
             </div>
 
@@ -2013,7 +2039,20 @@ function App() {
 
     return (
       <div style={{ padding: '0' }}>
-        <LandingPage onSetAuthMode={setAuthMode} />
+        <LandingPage 
+          onSetAuthMode={setAuthMode} 
+          user={user}
+          onGoToDashboard={() => {
+            // When user is logged in and clicks Dashboard, go to dashboard (set authMode to null)
+            // When user is not logged in and clicks Dashboard, go to login
+            if (user) {
+              setAuthMode(null);
+            } else {
+              setAuthMode('login');
+            }
+          }}
+          onLogout={handleLogout}
+        />
       </div>
     );
   }
@@ -2023,12 +2062,14 @@ function App() {
     return (
       <CitizenDashboard
         user={user}
+        setUser={setUser}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         issuesList={issuesList}
         isLoading={isLoading}
         onReportIssue={handleReportIssue}
         onLogout={handleLogout}
+        onGoHome={handleGoHome}
         notifications={notifications}
         unreadCount={unreadCount}
         onNotificationClick={handleNotificationClick}

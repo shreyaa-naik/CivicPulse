@@ -3,7 +3,8 @@ import { motion } from 'framer-motion';
 import { 
   Home, FileText, Plus, Bell, User, LogOut, 
   MapPin, Calendar, Clock, TrendingUp, CheckCircle,
-  AlertCircle, Star, ArrowRight, Search, Filter, Menu, X
+  AlertCircle, Star, ArrowRight, Search, Filter, Menu, X,
+  Sun, Moon
 } from 'lucide-react';
 import { colors, spacing, borderRadius, shadows, typography, transitions, zIndex } from '../../styles/designSystem';
 import { useResponsive } from '../../hooks/useResponsive';
@@ -20,12 +21,14 @@ import ThemeToggle from '../ThemeToggle';
 
 const CitizenDashboard = ({
   user,
+  setUser,
   activeTab,
   setActiveTab,
   issuesList,
   isLoading,
   onReportIssue,
   onLogout,
+  onGoHome,
   notifications,
   unreadCount,
   onNotificationClick,
@@ -55,6 +58,7 @@ const CitizenDashboard = ({
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [filterPriority, setFilterPriority] = useState('ALL');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
 
   const filteredIssues = issuesList.filter((issue) => {
     const matchesSearch =
@@ -96,7 +100,9 @@ const CitizenDashboard = ({
           style={{
             fontSize: typography.fontSize['3xl'],
             fontWeight: typography.fontWeight.bold,
-            color: colors.neutral[900],
+            background: 'linear-gradient(135deg, #22c55e 0%, #3b82f6 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
             marginBottom: spacing.sm,
           }}
         >
@@ -121,27 +127,46 @@ const CitizenDashboard = ({
           marginBottom: spacing.xl,
         }}
       >
-        <Card hover>
+        <div
+          style={{
+            padding: spacing.xl,
+            background: 'rgba(255, 255, 255, 0.8)',
+            backdropFilter: 'blur(20px)',
+            borderRadius: '1.5rem',
+            border: '1px solid rgba(34, 197, 94, 0.2)',
+            boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+            transition: 'all 0.3s ease',
+            cursor: 'pointer'
+          }}
+          onMouseEnter={(e) => {
+            e.target.style.transform = 'translateY(-4px)';
+            e.target.style.boxShadow = '0 12px 40px rgba(34, 197, 94, 0.15)';
+          }}
+          onMouseLeave={(e) => {
+            e.target.style.transform = 'translateY(0)';
+            e.target.style.boxShadow = '0 8px 32px rgba(34, 197, 94, 0.1)';
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: spacing.md }}>
             <div
               style={{
-                width: '48px',
-                height: '48px',
+                width: '56px',
+                height: '56px',
                 borderRadius: borderRadius.full,
-                backgroundColor: colors.primary[100],
+                background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(59, 130, 246, 0.2))',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <FileText size={24} color={colors.primary[600]} />
+              <FileText size={28} color="#22c55e" />
             </div>
             <div>
               <div
                 style={{
-                  fontSize: typography.fontSize['2xl'],
+                  fontSize: typography.fontSize['3xl'],
                   fontWeight: typography.fontWeight.bold,
-                  color: colors.neutral[900],
+                  color: '#1e293b',
                 }}
               >
                 {stats.total}
@@ -150,35 +175,55 @@ const CitizenDashboard = ({
                 style={{
                   fontSize: typography.fontSize.sm,
                   color: colors.neutral[600],
+                  fontWeight: typography.fontWeight.medium
                 }}
               >
                 Total Issues
               </div>
             </div>
           </div>
-        </Card>
+        </div>
 
-        <Card hover>
+        <div
+          style={{
+            padding: spacing.xl,
+            background: 'rgba(255, 255, 255, 0.8)',
+            backdropFilter: 'blur(20px)',
+            borderRadius: '1.5rem',
+            border: '1px solid rgba(245, 158, 11, 0.2)',
+            boxShadow: '0 8px 32px rgba(245, 158, 11, 0.1)',
+            transition: 'all 0.3s ease',
+            cursor: 'pointer'
+          }}
+          onMouseEnter={(e) => {
+            e.target.style.transform = 'translateY(-4px)';
+            e.target.style.boxShadow = '0 12px 40px rgba(245, 158, 11, 0.15)';
+          }}
+          onMouseLeave={(e) => {
+            e.target.style.transform = 'translateY(0)';
+            e.target.style.boxShadow = '0 8px 32px rgba(245, 158, 11, 0.1)';
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: spacing.md }}>
             <div
               style={{
-                width: '48px',
-                height: '48px',
+                width: '56px',
+                height: '56px',
                 borderRadius: borderRadius.full,
-                backgroundColor: colors.accent[100],
+                background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 146, 60, 0.2))',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Clock size={24} color={colors.accent[500]} />
+              <Clock size={28} color="#f59e0b" />
             </div>
             <div>
               <div
                 style={{
-                  fontSize: typography.fontSize['2xl'],
+                  fontSize: typography.fontSize['3xl'],
                   fontWeight: typography.fontWeight.bold,
-                  color: colors.neutral[900],
+                  color: '#1e293b',
                 }}
               >
                 {stats.pending}
@@ -187,35 +232,55 @@ const CitizenDashboard = ({
                 style={{
                   fontSize: typography.fontSize.sm,
                   color: colors.neutral[600],
+                  fontWeight: typography.fontWeight.medium
                 }}
               >
                 Pending
               </div>
             </div>
           </div>
-        </Card>
+        </div>
 
-        <Card hover>
+        <div
+          style={{
+            padding: spacing.xl,
+            background: 'rgba(255, 255, 255, 0.8)',
+            backdropFilter: 'blur(20px)',
+            borderRadius: '1.5rem',
+            border: '1px solid rgba(59, 130, 246, 0.2)',
+            boxShadow: '0 8px 32px rgba(59, 130, 246, 0.1)',
+            transition: 'all 0.3s ease',
+            cursor: 'pointer'
+          }}
+          onMouseEnter={(e) => {
+            e.target.style.transform = 'translateY(-4px)';
+            e.target.style.boxShadow = '0 12px 40px rgba(59, 130, 246, 0.15)';
+          }}
+          onMouseLeave={(e) => {
+            e.target.style.transform = 'translateY(0)';
+            e.target.style.boxShadow = '0 8px 32px rgba(59, 130, 246, 0.1)';
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: spacing.md }}>
             <div
               style={{
-                width: '48px',
-                height: '48px',
+                width: '56px',
+                height: '56px',
                 borderRadius: borderRadius.full,
-                backgroundColor: colors.primary[100],
+                background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2))',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <TrendingUp size={24} color={colors.primary[600]} />
+              <TrendingUp size={28} color="#3b82f6" />
             </div>
             <div>
               <div
                 style={{
-                  fontSize: typography.fontSize['2xl'],
+                  fontSize: typography.fontSize['3xl'],
                   fontWeight: typography.fontWeight.bold,
-                  color: colors.neutral[900],
+                  color: '#1e293b',
                 }}
               >
                 {stats.inProgress}
@@ -224,35 +289,55 @@ const CitizenDashboard = ({
                 style={{
                   fontSize: typography.fontSize.sm,
                   color: colors.neutral[600],
+                  fontWeight: typography.fontWeight.medium
                 }}
               >
                 In Progress
               </div>
             </div>
           </div>
-        </Card>
+        </div>
 
-        <Card hover>
+        <div
+          style={{
+            padding: spacing.xl,
+            background: 'rgba(255, 255, 255, 0.8)',
+            backdropFilter: 'blur(20px)',
+            borderRadius: '1.5rem',
+            border: '1px solid rgba(34, 197, 94, 0.2)',
+            boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+            transition: 'all 0.3s ease',
+            cursor: 'pointer'
+          }}
+          onMouseEnter={(e) => {
+            e.target.style.transform = 'translateY(-4px)';
+            e.target.style.boxShadow = '0 12px 40px rgba(34, 197, 94, 0.15)';
+          }}
+          onMouseLeave={(e) => {
+            e.target.style.transform = 'translateY(0)';
+            e.target.style.boxShadow = '0 8px 32px rgba(34, 197, 94, 0.1)';
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: spacing.md }}>
             <div
               style={{
-                width: '48px',
-                height: '48px',
+                width: '56px',
+                height: '56px',
                 borderRadius: borderRadius.full,
-                backgroundColor: colors.secondary[100],
+                background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(16, 185, 129, 0.2))',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <CheckCircle size={24} color={colors.secondary[500]} />
+              <CheckCircle size={28} color="#22c55e" />
             </div>
             <div>
               <div
                 style={{
-                  fontSize: typography.fontSize['2xl'],
+                  fontSize: typography.fontSize['3xl'],
                   fontWeight: typography.fontWeight.bold,
-                  color: colors.neutral[900],
+                  color: '#1e293b',
                 }}
               >
                 {stats.completed}
@@ -261,45 +346,138 @@ const CitizenDashboard = ({
                 style={{
                   fontSize: typography.fontSize.sm,
                   color: colors.neutral[600],
+                  fontWeight: typography.fontWeight.medium
                 }}
               >
                 Completed
               </div>
             </div>
           </div>
-        </Card>
+        </div>
       </div>
 
       {/* Quick Actions */}
-      <Card style={{ marginBottom: spacing.xl }}>
+      <div
+        style={{
+          padding: spacing.xl,
+          background: 'rgba(255, 255, 255, 0.8)',
+          backdropFilter: 'blur(20px)',
+          borderRadius: '1.5rem',
+          border: '1px solid rgba(34, 197, 94, 0.2)',
+          boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+          marginBottom: spacing.xl,
+        }}
+      >
         <h3
           style={{
-            fontSize: typography.fontSize.lg,
-            fontWeight: typography.fontWeight.semibold,
-            color: colors.neutral[900],
+            fontSize: typography.fontSize.xl,
+            fontWeight: typography.fontWeight.bold,
+            color: '#1e293b',
             marginBottom: spacing.lg,
           }}
         >
           Quick Actions
         </h3>
-        <div style={{ display: 'flex', gap: spacing.md, flexWrap: 'wrap' }}>
-          <Button onClick={() => setActiveTab('report')}>
-            <Plus size={18} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: spacing.md }}>
+          <button
+            onClick={() => setActiveTab('report')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: spacing.md,
+              padding: spacing.lg,
+              background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+              color: 'white',
+              border: 'none',
+              borderRadius: '1rem',
+              fontSize: typography.fontSize.base,
+              fontWeight: typography.fontWeight.semibold,
+              cursor: 'pointer',
+              transition: 'all 0.3s ease',
+              boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.transform = 'translateY(-2px)';
+              e.target.style.boxShadow = '0 6px 20px rgba(34, 197, 94, 0.4)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.transform = 'translateY(0)';
+              e.target.style.boxShadow = '0 4px 15px rgba(34, 197, 94, 0.3)';
+            }}
+          >
+            <Plus size={20} />
             Report New Issue
-          </Button>
-          <Button variant="outline" onClick={() => setActiveTab('issues')}>
-            <Search size={18} />
+          </button>
+          <button
+            onClick={() => setActiveTab('issues')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: spacing.md,
+              padding: spacing.lg,
+              background: 'rgba(255, 255, 255, 0.9)',
+              color: '#1e293b',
+              border: '1px solid rgba(34, 197, 94, 0.3)',
+              borderRadius: '1rem',
+              fontSize: typography.fontSize.base,
+              fontWeight: typography.fontWeight.semibold,
+              cursor: 'pointer',
+              transition: 'all 0.3s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.backgroundColor = 'rgba(34, 197, 94, 0.1)';
+              e.target.style.transform = 'translateY(-2px)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
+              e.target.style.transform = 'translateY(0)';
+            }}
+          >
+            <Search size={20} />
             Track Issue
-          </Button>
-          <Button variant="outline" onClick={() => setActiveTab('issues')}>
-            <Star size={18} />
+          </button>
+          <button
+            onClick={() => setActiveTab('issues')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: spacing.md,
+              padding: spacing.lg,
+              background: 'rgba(255, 255, 255, 0.9)',
+              color: '#1e293b',
+              border: '1px solid rgba(34, 197, 94, 0.3)',
+              borderRadius: '1rem',
+              fontSize: typography.fontSize.base,
+              fontWeight: typography.fontWeight.semibold,
+              cursor: 'pointer',
+              transition: 'all 0.3s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.backgroundColor = 'rgba(34, 197, 94, 0.1)';
+              e.target.style.transform = 'translateY(-2px)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
+              e.target.style.transform = 'translateY(0)';
+            }}
+          >
+            <Star size={20} />
             Rate Completed Issue
-          </Button>
+          </button>
         </div>
-      </Card>
+      </div>
 
       {/* Recent Issues */}
-      <Card>
+      <div
+        style={{
+          padding: spacing.xl,
+          background: 'rgba(255, 255, 255, 0.8)',
+          backdropFilter: 'blur(20px)',
+          borderRadius: '1.5rem',
+          border: '1px solid rgba(34, 197, 94, 0.2)',
+          boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+        }}
+      >
         <div
           style={{
             display: 'flex',
@@ -310,35 +488,88 @@ const CitizenDashboard = ({
         >
           <h3
             style={{
-              fontSize: typography.fontSize.lg,
-              fontWeight: typography.fontWeight.semibold,
-              color: colors.neutral[900],
+              fontSize: typography.fontSize.xl,
+              fontWeight: typography.fontWeight.bold,
+              color: '#1e293b',
             }}
           >
             Recent Issues
           </h3>
-          <Button variant="ghost" onClick={() => setActiveTab('issues')}>
+          <button
+            onClick={() => setActiveTab('issues')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: spacing.sm,
+              padding: `${spacing.sm} ${spacing.md}`,
+              background: 'transparent',
+              color: '#22c55e',
+              border: 'none',
+              borderRadius: borderRadius.md,
+              fontSize: typography.fontSize.sm,
+              fontWeight: typography.fontWeight.semibold,
+              cursor: 'pointer',
+              transition: 'all 0.2s ease'
+            }}
+            onMouseEnter={(e) => e.target.style.textDecoration = 'underline'}
+            onMouseLeave={(e) => e.target.style.textDecoration = 'none'}
+          >
             View All
             <ArrowRight size={16} />
-          </Button>
+          </button>
         </div>
 
         {issuesList.length === 0 ? (
-          <EmptyState
-            icon="inbox"
-            title="No issues reported yet"
-            description="You haven't reported any civic issues. Help keep your community safe by reporting issues."
-            action={<Button onClick={() => setActiveTab('report')}>Report First Issue</Button>}
-          />
+          <div style={{ textAlign: 'center', padding: spacing['3xl'] }}>
+            <div style={{ fontSize: '4rem', marginBottom: spacing.md }}>📭</div>
+            <h4 style={{ fontSize: typography.fontSize.lg, fontWeight: typography.fontWeight.semibold, color: colors.neutral[900], marginBottom: spacing.sm }}>
+              No issues reported yet
+            </h4>
+            <p style={{ fontSize: typography.fontSize.base, color: colors.neutral[600], marginBottom: spacing.lg }}>
+              You haven't reported any civic issues. Help keep your community safe by reporting issues.
+            </p>
+            <button
+              onClick={() => setActiveTab('report')}
+              style={{
+                padding: `${spacing.md} ${spacing.xl}`,
+                background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+                color: 'white',
+                border: 'none',
+                borderRadius: borderRadius.lg,
+                fontSize: typography.fontSize.base,
+                fontWeight: typography.fontWeight.semibold,
+                cursor: 'pointer',
+                transition: 'all 0.3s ease',
+                boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)'
+              }}
+            >
+              Report First Issue
+            </button>
+          </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md }}>
             {issuesList.slice(0, 5).map((issue) => (
-              <Card
+              <div
                 key={issue.issueId}
-                variant="outlined"
-                hover
                 onClick={() => setSelectedIssueId(issue.issueId)}
-                style={{ cursor: 'pointer' }}
+                style={{
+                  padding: spacing.lg,
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  border: '1px solid rgba(34, 197, 94, 0.15)',
+                  borderRadius: '1rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.transform = 'translateY(-2px)';
+                  e.target.style.boxShadow = '0 8px 25px rgba(34, 197, 94, 0.15)';
+                  e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.transform = 'translateY(0)';
+                  e.target.style.boxShadow = 'none';
+                  e.target.style.borderColor = 'rgba(34, 197, 94, 0.15)';
+                }}
               >
                 <div
                   style={{
@@ -352,7 +583,7 @@ const CitizenDashboard = ({
                     style={{
                       fontSize: typography.fontSize.base,
                       fontWeight: typography.fontWeight.semibold,
-                      color: colors.neutral[900],
+                      color: '#1e293b',
                       margin: 0,
                     }}
                   >
@@ -369,6 +600,7 @@ const CitizenDashboard = ({
                     color: colors.neutral[600],
                     margin: 0,
                     marginBottom: spacing.sm,
+                    lineHeight: 1.5
                   }}
                 >
                   {issue.description}
@@ -390,11 +622,11 @@ const CitizenDashboard = ({
                     {formatDate(issue.createdAt)}
                   </span>
                 </div>
-              </Card>
+              </div>
             ))}
           </div>
         )}
-      </Card>
+      </div>
     </motion.div>
   );
 
@@ -409,7 +641,9 @@ const CitizenDashboard = ({
           style={{
             fontSize: typography.fontSize['3xl'],
             fontWeight: typography.fontWeight.bold,
-            color: colors.neutral[900],
+            background: 'linear-gradient(135deg, #22c55e 0%, #3b82f6 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
             marginBottom: spacing.sm,
           }}
         >
@@ -425,7 +659,16 @@ const CitizenDashboard = ({
         </p>
       </div>
 
-      <Card>
+      <div
+        style={{
+          padding: spacing.xl,
+          background: 'rgba(255, 255, 255, 0.8)',
+          backdropFilter: 'blur(20px)',
+          borderRadius: '1.5rem',
+          border: '1px solid rgba(34, 197, 94, 0.2)',
+          boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+        }}
+      >
         <form onSubmit={onReportIssue}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: spacing.lg, marginBottom: spacing.lg }}>
             <div>
@@ -433,8 +676,8 @@ const CitizenDashboard = ({
                 style={{
                   display: 'block',
                   fontSize: typography.fontSize.sm,
-                  fontWeight: typography.fontWeight.medium,
-                  color: colors.neutral[700],
+                  fontWeight: typography.fontWeight.semibold,
+                  color: '#1e293b',
                   marginBottom: spacing.xs,
                 }}
               >
@@ -447,11 +690,21 @@ const CitizenDashboard = ({
                 required
                 style={{
                   width: '100%',
-                  padding: '10px 16px',
-                  border: `1px solid ${colors.neutral[200]}`,
-                  borderRadius: borderRadius.md,
+                  padding: '12px 16px',
+                  border: '1px solid rgba(34, 197, 94, 0.3)',
+                  borderRadius: '0.75rem',
                   fontFamily: typography.fontFamily,
                   fontSize: typography.fontSize.base,
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  transition: 'all 0.2s ease'
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#22c55e';
+                  e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                  e.target.style.boxShadow = 'none';
                 }}
               />
             </div>
@@ -461,8 +714,8 @@ const CitizenDashboard = ({
                 style={{
                   display: 'block',
                   fontSize: typography.fontSize.sm,
-                  fontWeight: typography.fontWeight.medium,
-                  color: colors.neutral[700],
+                  fontWeight: typography.fontWeight.semibold,
+                  color: '#1e293b',
                   marginBottom: spacing.xs,
                 }}
               >
@@ -473,11 +726,21 @@ const CitizenDashboard = ({
                 required
                 style={{
                   width: '100%',
-                  padding: '10px 16px',
-                  border: `1px solid ${colors.neutral[200]}`,
-                  borderRadius: borderRadius.md,
+                  padding: '12px 16px',
+                  border: '1px solid rgba(34, 197, 94, 0.3)',
+                  borderRadius: '0.75rem',
                   fontFamily: typography.fontFamily,
                   fontSize: typography.fontSize.base,
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  transition: 'all 0.2s ease'
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#22c55e';
+                  e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                  e.target.style.boxShadow = 'none';
                 }}
               >
                 <option value="ELECTRICITY">Electricity & Power</option>
@@ -494,8 +757,8 @@ const CitizenDashboard = ({
               style={{
                 display: 'block',
                 fontSize: typography.fontSize.sm,
-                fontWeight: typography.fontWeight.medium,
-                color: colors.neutral[700],
+                fontWeight: typography.fontWeight.semibold,
+                color: '#1e293b',
                 marginBottom: spacing.xs,
               }}
             >
@@ -508,12 +771,22 @@ const CitizenDashboard = ({
               rows={4}
               style={{
                 width: '100%',
-                padding: '10px 16px',
-                border: `1px solid ${colors.neutral[200]}`,
-                borderRadius: borderRadius.md,
+                padding: '12px 16px',
+                border: '1px solid rgba(34, 197, 94, 0.3)',
+                borderRadius: '0.75rem',
                 fontFamily: typography.fontFamily,
                 fontSize: typography.fontSize.base,
                 resize: 'vertical',
+                background: 'rgba(255, 255, 255, 0.9)',
+                transition: 'all 0.2s ease'
+              }}
+              onFocus={(e) => {
+                e.target.style.borderColor = '#22c55e';
+                e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                e.target.style.boxShadow = 'none';
               }}
             />
           </div>
@@ -524,8 +797,8 @@ const CitizenDashboard = ({
                 style={{
                   display: 'block',
                   fontSize: typography.fontSize.sm,
-                  fontWeight: typography.fontWeight.medium,
-                  color: colors.neutral[700],
+                  fontWeight: typography.fontWeight.semibold,
+                  color: '#1e293b',
                   marginBottom: spacing.xs,
                 }}
               >
@@ -538,11 +811,21 @@ const CitizenDashboard = ({
                 required
                 style={{
                   width: '100%',
-                  padding: '10px 16px',
-                  border: `1px solid ${colors.neutral[200]}`,
-                  borderRadius: borderRadius.md,
+                  padding: '12px 16px',
+                  border: '1px solid rgba(34, 197, 94, 0.3)',
+                  borderRadius: '0.75rem',
                   fontFamily: typography.fontFamily,
                   fontSize: typography.fontSize.base,
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  transition: 'all 0.2s ease'
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#22c55e';
+                  e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                  e.target.style.boxShadow = 'none';
                 }}
               />
             </div>
@@ -552,8 +835,8 @@ const CitizenDashboard = ({
                 style={{
                   display: 'block',
                   fontSize: typography.fontSize.sm,
-                  fontWeight: typography.fontWeight.medium,
-                  color: colors.neutral[700],
+                  fontWeight: typography.fontWeight.semibold,
+                  color: '#1e293b',
                   marginBottom: spacing.xs,
                 }}
               >
@@ -566,11 +849,21 @@ const CitizenDashboard = ({
                 required
                 style={{
                   width: '100%',
-                  padding: '10px 16px',
-                  border: `1px solid ${colors.neutral[200]}`,
-                  borderRadius: borderRadius.md,
+                  padding: '12px 16px',
+                  border: '1px solid rgba(34, 197, 94, 0.3)',
+                  borderRadius: '0.75rem',
                   fontFamily: typography.fontFamily,
                   fontSize: typography.fontSize.base,
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  transition: 'all 0.2s ease'
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#22c55e';
+                  e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                  e.target.style.boxShadow = 'none';
                 }}
               />
             </div>
@@ -580,8 +873,8 @@ const CitizenDashboard = ({
                 style={{
                   display: 'block',
                   fontSize: typography.fontSize.sm,
-                  fontWeight: typography.fontWeight.medium,
-                  color: colors.neutral[700],
+                  fontWeight: typography.fontWeight.semibold,
+                  color: '#1e293b',
                   marginBottom: spacing.xs,
                 }}
               >
@@ -594,11 +887,21 @@ const CitizenDashboard = ({
                 required
                 style={{
                   width: '100%',
-                  padding: '10px 16px',
-                  border: `1px solid ${colors.neutral[200]}`,
-                  borderRadius: borderRadius.md,
+                  padding: '12px 16px',
+                  border: '1px solid rgba(34, 197, 94, 0.3)',
+                  borderRadius: '0.75rem',
                   fontFamily: typography.fontFamily,
                   fontSize: typography.fontSize.base,
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  transition: 'all 0.2s ease'
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#22c55e';
+                  e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                  e.target.style.boxShadow = 'none';
                 }}
               />
             </div>
@@ -609,8 +912,8 @@ const CitizenDashboard = ({
               style={{
                 display: 'block',
                 fontSize: typography.fontSize.sm,
-                fontWeight: typography.fontWeight.medium,
-                color: colors.neutral[700],
+                fontWeight: typography.fontWeight.semibold,
+                color: '#1e293b',
                 marginBottom: spacing.xs,
               }}
             >
@@ -621,11 +924,21 @@ const CitizenDashboard = ({
               required
               style={{
                 width: '100%',
-                padding: '10px 16px',
-                border: `1px solid ${colors.neutral[200]}`,
-                borderRadius: borderRadius.md,
+                padding: '12px 16px',
+                border: '1px solid rgba(34, 197, 94, 0.3)',
+                borderRadius: '0.75rem',
                 fontFamily: typography.fontFamily,
                 fontSize: typography.fontSize.base,
+                background: 'rgba(255, 255, 255, 0.9)',
+                transition: 'all 0.2s ease'
+              }}
+              onFocus={(e) => {
+                e.target.style.borderColor = '#22c55e';
+                e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                e.target.style.boxShadow = 'none';
               }}
             >
               <option value="LOW">Low (Routine maintenance)</option>
@@ -640,8 +953,8 @@ const CitizenDashboard = ({
               style={{
                 display: 'block',
                 fontSize: typography.fontSize.sm,
-                fontWeight: typography.fontWeight.medium,
-                color: colors.neutral[700],
+                fontWeight: typography.fontWeight.semibold,
+                color: '#1e293b',
                 marginBottom: spacing.xs,
               }}
             >
@@ -654,20 +967,59 @@ const CitizenDashboard = ({
               accept="image/*"
               style={{
                 width: '100%',
-                padding: '10px 16px',
-                border: `1px solid ${colors.neutral[200]}`,
-                borderRadius: borderRadius.md,
+                padding: '12px 16px',
+                border: '1px solid rgba(34, 197, 94, 0.3)',
+                borderRadius: '0.75rem',
                 fontFamily: typography.fontFamily,
                 fontSize: typography.fontSize.base,
+                background: 'rgba(255, 255, 255, 0.9)',
+                transition: 'all 0.2s ease'
+              }}
+              onFocus={(e) => {
+                e.target.style.borderColor = '#22c55e';
+                e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                e.target.style.boxShadow = 'none';
               }}
             />
           </div>
 
-          <Button type="submit" size="lg" fullWidth disabled={isLoading}>
+          <button
+            type="submit"
+            disabled={isLoading}
+            style={{
+              width: '100%',
+              padding: spacing.lg,
+              background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+              color: 'white',
+              border: 'none',
+              borderRadius: '1rem',
+              fontSize: typography.fontSize.base,
+              fontWeight: typography.fontWeight.semibold,
+              cursor: isLoading ? 'not-allowed' : 'pointer',
+              transition: 'all 0.3s ease',
+              boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)',
+              opacity: isLoading ? 0.6 : 1
+            }}
+            onMouseEnter={(e) => {
+              if (!isLoading) {
+                e.target.style.transform = 'translateY(-2px)';
+                e.target.style.boxShadow = '0 6px 20px rgba(34, 197, 94, 0.4)';
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (!isLoading) {
+                e.target.style.transform = 'translateY(0)';
+                e.target.style.boxShadow = '0 4px 15px rgba(34, 197, 94, 0.3)';
+              }
+            }}
+          >
             {isLoading ? 'Submitting Report...' : 'Submit Report'}
-          </Button>
+          </button>
         </form>
-      </Card>
+      </div>
     </motion.div>
   );
 
@@ -692,7 +1044,9 @@ const CitizenDashboard = ({
             style={{
               fontSize: typography.fontSize['3xl'],
               fontWeight: typography.fontWeight.bold,
-              color: colors.neutral[900],
+              background: 'linear-gradient(135deg, #22c55e 0%, #3b82f6 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
               marginBottom: spacing.sm,
             }}
           >
@@ -707,14 +1061,49 @@ const CitizenDashboard = ({
             Track and manage your civic issue reports
           </p>
         </div>
-        <Button onClick={() => setActiveTab('report')}>
+        <button
+          onClick={() => setActiveTab('report')}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: spacing.sm,
+            padding: `${spacing.md} ${spacing.xl}`,
+            background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+            color: 'white',
+            border: 'none',
+            borderRadius: '1rem',
+            fontSize: typography.fontSize.base,
+            fontWeight: typography.fontWeight.semibold,
+            cursor: 'pointer',
+            transition: 'all 0.3s ease',
+            boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)'
+          }}
+          onMouseEnter={(e) => {
+            e.target.style.transform = 'translateY(-2px)';
+            e.target.style.boxShadow = '0 6px 20px rgba(34, 197, 94, 0.4)';
+          }}
+          onMouseLeave={(e) => {
+            e.target.style.transform = 'translateY(0)';
+            e.target.style.boxShadow = '0 4px 15px rgba(34, 197, 94, 0.3)';
+          }}
+        >
           <Plus size={18} />
           Report Issue
-        </Button>
+        </button>
       </div>
 
       {/* Filters */}
-      <Card style={{ marginBottom: spacing.lg }}>
+      <div
+        style={{
+          padding: spacing.lg,
+          background: 'rgba(255, 255, 255, 0.8)',
+          backdropFilter: 'blur(20px)',
+          borderRadius: '1.5rem',
+          border: '1px solid rgba(34, 197, 94, 0.2)',
+          boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+          marginBottom: spacing.lg,
+        }}
+      >
         <div
           style={{
             display: 'flex',
@@ -730,11 +1119,21 @@ const CitizenDashboard = ({
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{
                 width: '100%',
-                padding: '10px 16px',
-                border: `1px solid ${colors.neutral[200]}`,
-                borderRadius: borderRadius.md,
+                padding: '12px 16px',
+                border: '1px solid rgba(34, 197, 94, 0.3)',
+                borderRadius: '0.75rem',
                 fontFamily: typography.fontFamily,
                 fontSize: typography.fontSize.base,
+                background: 'rgba(255, 255, 255, 0.9)',
+                transition: 'all 0.2s ease'
+              }}
+              onFocus={(e) => {
+                e.target.style.borderColor = '#22c55e';
+                e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                e.target.style.boxShadow = 'none';
               }}
             />
           </div>
@@ -742,11 +1141,21 @@ const CitizenDashboard = ({
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             style={{
-              padding: '10px 16px',
-              border: `1px solid ${colors.neutral[200]}`,
-              borderRadius: borderRadius.md,
+              padding: '12px 16px',
+              border: '1px solid rgba(34, 197, 94, 0.3)',
+              borderRadius: '0.75rem',
               fontFamily: typography.fontFamily,
               fontSize: typography.fontSize.base,
+              background: 'rgba(255, 255, 255, 0.9)',
+              transition: 'all 0.2s ease'
+            }}
+            onFocus={(e) => {
+              e.target.style.borderColor = '#22c55e';
+              e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+            }}
+            onBlur={(e) => {
+              e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+              e.target.style.boxShadow = 'none';
             }}
           >
             <option value="ALL">All Status</option>
@@ -761,11 +1170,21 @@ const CitizenDashboard = ({
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
             style={{
-              padding: '10px 16px',
-              border: `1px solid ${colors.neutral[200]}`,
-              borderRadius: borderRadius.md,
+              padding: '12px 16px',
+              border: '1px solid rgba(34, 197, 94, 0.3)',
+              borderRadius: '0.75rem',
               fontFamily: typography.fontFamily,
               fontSize: typography.fontSize.base,
+              background: 'rgba(255, 255, 255, 0.9)',
+              transition: 'all 0.2s ease'
+            }}
+            onFocus={(e) => {
+              e.target.style.borderColor = '#22c55e';
+              e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+            }}
+            onBlur={(e) => {
+              e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+              e.target.style.boxShadow = 'none';
             }}
           >
             <option value="ALL">All Priority</option>
@@ -774,33 +1193,262 @@ const CitizenDashboard = ({
             <option value="LOW">Low</option>
           </select>
         </div>
-      </Card>
+      </div>
 
       {isLoading ? (
-        <Card>
-          <div style={{ textAlign: 'center', padding: spacing['3xl'] }}>
-            <div style={{ color: colors.neutral[500] }}>Loading issues...</div>
-          </div>
-        </Card>
+        <div
+          style={{
+            padding: spacing['3xl'],
+            background: 'rgba(255, 255, 255, 0.8)',
+            backdropFilter: 'blur(20px)',
+            borderRadius: '1.5rem',
+            border: '1px solid rgba(34, 197, 94, 0.2)',
+            boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+            textAlign: 'center',
+          }}
+        >
+          <div style={{ color: colors.neutral[500] }}>Loading issues...</div>
+        </div>
       ) : filteredIssues.length === 0 ? (
-        <EmptyState
-          icon="inbox"
-          title="No issues found"
-          description={searchTerm || filterStatus !== 'ALL' || filterPriority !== 'ALL' 
-            ? 'No issues match your search criteria.' 
-            : 'You have not reported any civic issues yet.'}
-          action={!searchTerm && filterStatus === 'ALL' && filterPriority === 'ALL' && (
-            <Button onClick={() => setActiveTab('report')}>Report First Issue</Button>
+        <div
+          style={{
+            padding: spacing['3xl'],
+            background: 'rgba(255, 255, 255, 0.8)',
+            backdropFilter: 'blur(20px)',
+            borderRadius: '1.5rem',
+            border: '1px solid rgba(34, 197, 94, 0.2)',
+            boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+            textAlign: 'center',
+          }}
+        >
+          <div style={{ fontSize: '4rem', marginBottom: spacing.md }}>📭</div>
+          <h4 style={{ fontSize: typography.fontSize.lg, fontWeight: typography.fontWeight.semibold, color: colors.neutral[900], marginBottom: spacing.sm }}>
+            No issues found
+          </h4>
+          <p style={{ fontSize: typography.fontSize.base, color: colors.neutral[600], marginBottom: spacing.lg }}>
+            {searchTerm || filterStatus !== 'ALL' || filterPriority !== 'ALL' 
+              ? 'No issues match your search criteria.' 
+              : 'You have not reported any civic issues yet.'}
+          </p>
+          {!searchTerm && filterStatus === 'ALL' && filterPriority === 'ALL' && (
+            <button
+              onClick={() => setActiveTab('report')}
+              style={{
+                padding: `${spacing.md} ${spacing.xl}`,
+                background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+                color: 'white',
+                border: 'none',
+                borderRadius: borderRadius.lg,
+                fontSize: typography.fontSize.base,
+                fontWeight: typography.fontWeight.semibold,
+                cursor: 'pointer',
+                transition: 'all 0.3s ease',
+                boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)'
+              }}
+            >
+              Report First Issue
+            </button>
           )}
-        />
+        </div>
       ) : (
-        <Table
-          columns={issueColumns}
-          data={filteredIssues}
-          onRowClick={(issue) => setSelectedIssueId(issue.issueId)}
-          pagination
-          pageSize={10}
-        />
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+            gap: spacing.lg,
+          }}
+        >
+          {filteredIssues.map((issue) => (
+            <motion.div
+              key={issue.issueId}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              onClick={() => setSelectedIssueId(issue.issueId)}
+              style={{
+                padding: spacing.lg,
+                background: isDarkMode ? '#1e293b' : 'rgba(255, 255, 255, 0.8)',
+                backdropFilter: 'blur(20px)',
+                borderRadius: '1.5rem',
+                border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.2)',
+                boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-4px)';
+                e.currentTarget.style.boxShadow = '0 12px 40px rgba(34, 197, 94, 0.2)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 8px 32px rgba(34, 197, 94, 0.1)';
+              }}
+            >
+              <div style={{ display: 'flex', gap: spacing.md, marginBottom: spacing.md }}>
+                {issue.images && issue.images.length > 0 && (
+                  <img
+                    src={issue.images[0]}
+                    alt={issue.title}
+                    style={{
+                      width: '80px',
+                      height: '80px',
+                      objectFit: 'cover',
+                      borderRadius: '1rem',
+                      flexShrink: 0,
+                    }}
+                  />
+                )}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <h4
+                    style={{
+                      fontSize: typography.fontSize.base,
+                      fontWeight: typography.fontWeight.semibold,
+                      color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                      marginBottom: spacing.xs,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {issue.title}
+                  </h4>
+                  <div style={{ display: 'flex', gap: spacing.xs, flexWrap: 'wrap' }}>
+                    <StatusBadge status={issue.status} isDarkMode={isDarkMode} />
+                    <PriorityBadge priority={issue.priority} isDarkMode={isDarkMode} />
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: spacing.xs,
+                  fontSize: typography.fontSize.sm,
+                  color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                  marginBottom: spacing.xs,
+                }}
+              >
+                <MapPin size={14} />
+                <span>{issue.location || 'No location'}</span>
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: spacing.xs,
+                  fontSize: typography.fontSize.sm,
+                  color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                  marginBottom: spacing.md,
+                }}
+              >
+                <Calendar size={14} />
+                <span>{formatDate(issue.reportedDate)}</span>
+              </div>
+
+              {issue.assignedOfficerName && (
+                <div
+                  style={{
+                    padding: spacing.sm,
+                    background: isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(34, 197, 94, 0.05)',
+                    borderRadius: '0.75rem',
+                    marginBottom: spacing.sm,
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: typography.fontSize.xs,
+                      color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                      marginBottom: spacing.xs,
+                    }}
+                  >
+                    Assigned Officer
+                  </div>
+                  <div
+                    style={{
+                      fontSize: typography.fontSize.sm,
+                      fontWeight: typography.fontWeight.semibold,
+                      color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                    }}
+                  >
+                    {issue.assignedOfficerName}
+                  </div>
+                </div>
+              )}
+
+              {issue.assignedWorkerName && (
+                <div
+                  style={{
+                    padding: spacing.sm,
+                    background: isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(59, 130, 246, 0.05)',
+                    borderRadius: '0.75rem',
+                    marginBottom: spacing.sm,
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: typography.fontSize.xs,
+                      color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                      marginBottom: spacing.xs,
+                    }}
+                  >
+                    Assigned Worker
+                  </div>
+                  <div
+                    style={{
+                      fontSize: typography.fontSize.sm,
+                      fontWeight: typography.fontWeight.semibold,
+                      color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                    }}
+                  >
+                    {issue.assignedWorkerName}
+                  </div>
+                </div>
+              )}
+
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  paddingTop: spacing.md,
+                  borderTop: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.2)',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: spacing.xs,
+                    fontSize: typography.fontSize.sm,
+                    color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                  }}
+                >
+                  <Clock size={14} />
+                  <span>
+                    {issue.deadline ? `Due: ${formatDate(issue.deadline)}` : 'No deadline'}
+                  </span>
+                </div>
+                {issue.rating && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: spacing.xs,
+                      color: '#fbbf24',
+                    }}
+                  >
+                    <Star size={14} fill="#fbbf24" />
+                    <span style={{ fontSize: typography.fontSize.sm, fontWeight: typography.fontWeight.semibold }}>
+                      {issue.rating.toFixed(1)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          ))}
+        </div>
       )}
     </motion.div>
   );
@@ -822,14 +1470,34 @@ const CitizenDashboard = ({
         }}
       >
         <div>
-          <Button variant="ghost" onClick={() => setSelectedIssueId(null)}>
+          <button
+            onClick={() => setSelectedIssueId(null)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: spacing.sm,
+              padding: `${spacing.sm} ${spacing.md}`,
+              background: 'transparent',
+              color: '#22c55e',
+              border: 'none',
+              borderRadius: borderRadius.md,
+              fontSize: typography.fontSize.base,
+              fontWeight: typography.fontWeight.semibold,
+              cursor: 'pointer',
+              transition: 'all 0.2s ease'
+            }}
+            onMouseEnter={(e) => e.target.style.textDecoration = 'underline'}
+            onMouseLeave={(e) => e.target.style.textDecoration = 'none'}
+          >
             ← Back to List
-          </Button>
+          </button>
           <h1
             style={{
               fontSize: typography.fontSize['3xl'],
               fontWeight: typography.fontWeight.bold,
-              color: colors.neutral[900],
+              background: 'linear-gradient(135deg, #22c55e 0%, #3b82f6 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
               marginTop: spacing.md,
             }}
           >
@@ -838,12 +1506,50 @@ const CitizenDashboard = ({
         </div>
         {selectedIssue?.status !== 'VERIFIED' && selectedIssue?.status !== 'REJECTED' && (
           <div style={{ display: 'flex', gap: spacing.md }}>
-            <Button variant="outline" onClick={() => onEditIssue?.()}>
+            <button
+              onClick={() => onEditIssue?.()}
+              style={{
+                padding: `${spacing.md} ${spacing.xl}`,
+                background: 'rgba(255, 255, 255, 0.9)',
+                color: '#1e293b',
+                border: '1px solid rgba(34, 197, 94, 0.3)',
+                borderRadius: '0.75rem',
+                fontSize: typography.fontSize.base,
+                fontWeight: typography.fontWeight.semibold,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.backgroundColor = 'rgba(34, 197, 94, 0.1)';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
+              }}
+            >
               Edit Issue
-            </Button>
-            <Button variant="danger" onClick={() => onDeleteIssue?.()}>
+            </button>
+            <button
+              onClick={() => onDeleteIssue?.()}
+              style={{
+                padding: `${spacing.md} ${spacing.xl}`,
+                background: 'rgba(220, 38, 38, 0.1)',
+                color: '#dc2626',
+                border: '1px solid rgba(220, 38, 38, 0.3)',
+                borderRadius: '0.75rem',
+                fontSize: typography.fontSize.base,
+                fontWeight: typography.fontWeight.semibold,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.backgroundColor = 'rgba(220, 38, 38, 0.2)';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.backgroundColor = 'rgba(220, 38, 38, 0.1)';
+              }}
+            >
               Delete Issue
-            </Button>
+            </button>
           </div>
         )}
       </div>
@@ -851,18 +1557,28 @@ const CitizenDashboard = ({
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: spacing.xl }}>
         {/* Main Details */}
         <div>
-          <Card style={{ marginBottom: spacing.xl }}>
+          <div
+            style={{
+              padding: spacing.xl,
+              background: 'rgba(255, 255, 255, 0.8)',
+              backdropFilter: 'blur(20px)',
+              borderRadius: '1.5rem',
+              border: '1px solid rgba(34, 197, 94, 0.2)',
+              boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+              marginBottom: spacing.xl,
+            }}
+          >
             <h3
               style={{
-                fontSize: typography.fontSize.lg,
-                fontWeight: typography.fontWeight.semibold,
-                color: colors.neutral[900],
+                fontSize: typography.fontSize.xl,
+                fontWeight: typography.fontWeight.bold,
+                color: '#1e293b',
                 marginBottom: spacing.lg,
               }}
             >
               Issue Details
             </h3>
-            
+
             <p
               style={{
                 fontSize: typography.fontSize.base,
@@ -887,6 +1603,7 @@ const CitizenDashboard = ({
                     fontSize: typography.fontSize.sm,
                     color: colors.neutral[600],
                     marginBottom: spacing.xs,
+                    fontWeight: typography.fontWeight.semibold
                   }}
                 >
                   Category
@@ -895,7 +1612,7 @@ const CitizenDashboard = ({
                   style={{
                     fontSize: typography.fontSize.base,
                     fontWeight: typography.fontWeight.medium,
-                    color: colors.neutral[900],
+                    color: '#1e293b',
                   }}
                 >
                   {selectedIssue?.category}
@@ -908,6 +1625,7 @@ const CitizenDashboard = ({
                     fontSize: typography.fontSize.sm,
                     color: colors.neutral[600],
                     marginBottom: spacing.xs,
+                    fontWeight: typography.fontWeight.semibold
                   }}
                 >
                   Location
@@ -916,7 +1634,7 @@ const CitizenDashboard = ({
                   style={{
                     fontSize: typography.fontSize.base,
                     fontWeight: typography.fontWeight.medium,
-                    color: colors.neutral[900],
+                    color: '#1e293b',
                   }}
                 >
                   {selectedIssue?.location}
@@ -929,6 +1647,7 @@ const CitizenDashboard = ({
                     fontSize: typography.fontSize.sm,
                     color: colors.neutral[600],
                     marginBottom: spacing.xs,
+                    fontWeight: typography.fontWeight.semibold
                   }}
                 >
                   District
@@ -937,10 +1656,10 @@ const CitizenDashboard = ({
                   style={{
                     fontSize: typography.fontSize.base,
                     fontWeight: typography.fontWeight.medium,
-                    color: colors.neutral[900],
+                    color: '#1e293b',
                   }}
                 >
-                  {selectedIssue?.district || 'N/A'}
+                  {selectedIssue?.district || ''}
                 </div>
               </div>
 
@@ -950,6 +1669,7 @@ const CitizenDashboard = ({
                     fontSize: typography.fontSize.sm,
                     color: colors.neutral[600],
                     marginBottom: spacing.xs,
+                    fontWeight: typography.fontWeight.semibold
                   }}
                 >
                   Area
@@ -958,10 +1678,10 @@ const CitizenDashboard = ({
                   style={{
                     fontSize: typography.fontSize.base,
                     fontWeight: typography.fontWeight.medium,
-                    color: colors.neutral[900],
+                    color: '#1e293b',
                   }}
                 >
-                  {selectedIssue?.area || 'N/A'}
+                  {selectedIssue?.area || ''}
                 </div>
               </div>
 
@@ -971,6 +1691,7 @@ const CitizenDashboard = ({
                     fontSize: typography.fontSize.sm,
                     color: colors.neutral[600],
                     marginBottom: spacing.xs,
+                    fontWeight: typography.fontWeight.semibold
                   }}
                 >
                   Status
@@ -984,6 +1705,7 @@ const CitizenDashboard = ({
                     fontSize: typography.fontSize.sm,
                     color: colors.neutral[600],
                     marginBottom: spacing.xs,
+                    fontWeight: typography.fontWeight.semibold
                   }}
                 >
                   Priority
@@ -997,6 +1719,7 @@ const CitizenDashboard = ({
                     fontSize: typography.fontSize.sm,
                     color: colors.neutral[600],
                     marginBottom: spacing.xs,
+                    fontWeight: typography.fontWeight.semibold
                   }}
                 >
                   Reported Date
@@ -1018,6 +1741,7 @@ const CitizenDashboard = ({
                     fontSize: typography.fontSize.sm,
                     color: colors.neutral[600],
                     marginBottom: spacing.xs,
+                    fontWeight: typography.fontWeight.semibold
                   }}
                 >
                   Deadline
@@ -1026,7 +1750,7 @@ const CitizenDashboard = ({
                   style={{
                     fontSize: typography.fontSize.base,
                     fontWeight: typography.fontWeight.medium,
-                    color: colors.neutral[900],
+                    color: '#1e293b',
                   }}
                 >
                   {selectedIssue?.deadline ? formatDate(selectedIssue.deadline) : 'Not set'}
@@ -1038,7 +1762,7 @@ const CitizenDashboard = ({
               <div style={{ marginTop: spacing.lg }}>
                 {selectedIssue?.slaStatus === 'COMPLETED' ? (
                   <div style={{ display: 'flex', alignItems: 'center', gap: spacing.sm }}>
-                    <span style={{ color: colors.status.success, fontWeight: typography.fontWeight.semibold }}>
+                    <span style={{ color: '#22c55e', fontWeight: typography.fontWeight.semibold }}>
                       ✅ Completed on: {formatDate(selectedIssue?.updatedAt || selectedIssue?.deadline)}
                     </span>
                   </div>
@@ -1055,11 +1779,11 @@ const CitizenDashboard = ({
 
             {/* Authority Details */}
             {selectedIssue?.authorityName && (
-              <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: `1px solid ${colors.neutral[200]}` }}>
+              <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: '1px solid rgba(34, 197, 94, 0.2)' }}>
                 <div
                   style={{
                     fontSize: typography.fontSize.sm,
-                    fontWeight: typography.fontWeight.medium,
+                    fontWeight: typography.fontWeight.semibold,
                     color: colors.neutral[600],
                     marginBottom: spacing.sm,
                   }}
@@ -1069,11 +1793,11 @@ const CitizenDashboard = ({
                 <div
                   style={{
                     padding: spacing.md,
-                    backgroundColor: colors.neutral[50],
-                    borderRadius: borderRadius.md,
+                    background: 'rgba(34, 197, 94, 0.05)',
+                    borderRadius: borderRadius.lg,
                   }}
                 >
-                  <div style={{ fontWeight: typography.fontWeight.semibold, color: colors.neutral[900], marginBottom: spacing.xs }}>
+                  <div style={{ fontWeight: typography.fontWeight.semibold, color: '#1e293b', marginBottom: spacing.xs }}>
                     {selectedIssue.authorityName}
                   </div>
                   {selectedIssue.authorityEmail && (
@@ -1092,11 +1816,11 @@ const CitizenDashboard = ({
 
             {/* Officer Details */}
             {selectedIssue?.assignedOfficer && (
-              <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: `1px solid ${colors.neutral[200]}` }}>
+              <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: '1px solid rgba(34, 197, 94, 0.2)' }}>
                 <div
                   style={{
                     fontSize: typography.fontSize.sm,
-                    fontWeight: typography.fontWeight.medium,
+                    fontWeight: typography.fontWeight.semibold,
                     color: colors.neutral[600],
                     marginBottom: spacing.sm,
                   }}
@@ -1106,11 +1830,11 @@ const CitizenDashboard = ({
                 <div
                   style={{
                     padding: spacing.md,
-                    backgroundColor: colors.neutral[50],
-                    borderRadius: borderRadius.md,
+                    background: 'rgba(59, 130, 246, 0.05)',
+                    borderRadius: borderRadius.lg,
                   }}
                 >
-                  <div style={{ fontWeight: typography.fontWeight.semibold, color: colors.neutral[900], marginBottom: spacing.xs }}>
+                  <div style={{ fontWeight: typography.fontWeight.semibold, color: '#1e293b', marginBottom: spacing.xs }}>
                     {selectedIssue.officerName || 'Officer Assigned'}
                   </div>
                   {selectedIssue.officerEmail && (
@@ -1132,11 +1856,11 @@ const CitizenDashboard = ({
 
             {/* Worker Details */}
             {selectedIssue?.assignedWorker && (
-              <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: `1px solid ${colors.neutral[200]}` }}>
+              <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: '1px solid rgba(34, 197, 94, 0.2)' }}>
                 <div
                   style={{
                     fontSize: typography.fontSize.sm,
-                    fontWeight: typography.fontWeight.medium,
+                    fontWeight: typography.fontWeight.semibold,
                     color: colors.neutral[600],
                     marginBottom: spacing.sm,
                   }}
@@ -1146,11 +1870,11 @@ const CitizenDashboard = ({
                 <div
                   style={{
                     padding: spacing.md,
-                    backgroundColor: colors.neutral[50],
-                    borderRadius: borderRadius.md,
+                    background: 'rgba(139, 92, 246, 0.05)',
+                    borderRadius: borderRadius.lg,
                   }}
                 >
-                  <div style={{ fontWeight: typography.fontWeight.semibold, color: colors.neutral[900], marginBottom: spacing.xs }}>
+                  <div style={{ fontWeight: typography.fontWeight.semibold, color: '#1e293b', marginBottom: spacing.xs }}>
                     {selectedIssue.workerName || 'Worker Assigned'}
                   </div>
                   {selectedIssue.workerEmail && (
@@ -1171,12 +1895,13 @@ const CitizenDashboard = ({
             )}
 
             {selectedIssue?.citizenImages && (
-              <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: `1px solid ${colors.neutral[200]}` }}>
+              <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: '1px solid rgba(34, 197, 94, 0.2)' }}>
                 <div
                   style={{
                     fontSize: typography.fontSize.sm,
                     color: colors.neutral[600],
                     marginBottom: spacing.sm,
+                    fontWeight: typography.fontWeight.semibold
                   }}
                 >
                   Uploaded Images
@@ -1193,12 +1918,19 @@ const CitizenDashboard = ({
                           width: '80px',
                           height: '80px',
                           objectFit: 'cover',
-                          borderRadius: borderRadius.sm,
+                          borderRadius: borderRadius.lg,
                           cursor: 'pointer',
+                          transition: 'all 0.2s ease'
                         }}
                         onClick={() => window.open(imgUrl, '_blank')}
                         onError={(e) => {
                           e.target.style.display = 'none';
+                        }}
+                        onMouseEnter={(e) => {
+                          e.target.style.transform = 'scale(1.05)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.target.style.transform = 'scale(1)';
                         }}
                       />
                     );
@@ -1208,12 +1940,13 @@ const CitizenDashboard = ({
             )}
 
             {selectedIssue?.completionImages && (
-              <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: `1px solid ${colors.neutral[200]}` }}>
+              <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: '1px solid rgba(34, 197, 94, 0.2)' }}>
                 <div
                   style={{
                     fontSize: typography.fontSize.sm,
                     color: colors.neutral[600],
                     marginBottom: spacing.sm,
+                    fontWeight: typography.fontWeight.semibold
                   }}
                 >
                   Completion Images
@@ -1230,12 +1963,19 @@ const CitizenDashboard = ({
                           width: '80px',
                           height: '80px',
                           objectFit: 'cover',
-                          borderRadius: borderRadius.sm,
+                          borderRadius: borderRadius.lg,
                           cursor: 'pointer',
+                          transition: 'all 0.2s ease'
                         }}
                         onClick={() => window.open(imgUrl, '_blank')}
                         onError={(e) => {
                           e.target.style.display = 'none';
+                        }}
+                        onMouseEnter={(e) => {
+                          e.target.style.transform = 'scale(1.05)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.target.style.transform = 'scale(1)';
                         }}
                       />
                     );
@@ -1246,12 +1986,22 @@ const CitizenDashboard = ({
 
             {/* Rating Section */}
             {(selectedIssue?.status === 'COMPLETED' || selectedIssue?.status === 'VERIFIED') && !selectedIssue?.citizenRating && (
-              <Card style={{ marginTop: spacing.xl }}>
+              <div
+                style={{
+                  marginTop: spacing.xl,
+                  padding: spacing.xl,
+                  background: 'rgba(255, 255, 255, 0.8)',
+                  backdropFilter: 'blur(20px)',
+                  borderRadius: '1.5rem',
+                  border: '1px solid rgba(34, 197, 94, 0.2)',
+                  boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+                }}
+              >
                 <h3
                   style={{
-                    fontSize: typography.fontSize.lg,
-                    fontWeight: typography.fontWeight.semibold,
-                    color: colors.neutral[900],
+                    fontSize: typography.fontSize.xl,
+                    fontWeight: typography.fontWeight.bold,
+                    color: '#1e293b',
                     marginBottom: spacing.lg,
                   }}
                 >
@@ -1266,7 +2016,7 @@ const CitizenDashboard = ({
                 >
                   Please rate the quality of the service provided for this issue.
                 </p>
-                
+
                 <div style={{ marginBottom: spacing.lg }}>
                   <Rating
                     value={ratingDraft.rating}
@@ -1279,8 +2029,8 @@ const CitizenDashboard = ({
                     style={{
                       display: 'block',
                       fontSize: typography.fontSize.sm,
-                      fontWeight: typography.fontWeight.medium,
-                      color: colors.neutral[700],
+                      fontWeight: typography.fontWeight.semibold,
+                      color: '#1e293b',
                       marginBottom: spacing.xs,
                     }}
                   >
@@ -1293,32 +2043,77 @@ const CitizenDashboard = ({
                     rows={3}
                     style={{
                       width: '100%',
-                      padding: '10px 16px',
-                      border: `1px solid ${colors.neutral[200]}`,
-                      borderRadius: borderRadius.md,
+                      padding: '12px 16px',
+                      border: '1px solid rgba(34, 197, 94, 0.3)',
+                      borderRadius: '0.75rem',
                       fontFamily: typography.fontFamily,
                       fontSize: typography.fontSize.base,
                       resize: 'vertical',
+                      background: 'rgba(255, 255, 255, 0.9)',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = '#22c55e';
+                      e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                      e.target.style.boxShadow = 'none';
                     }}
                   />
                 </div>
 
-                <Button
+                <button
                   onClick={() => onSubmitRating?.(selectedIssue.issueId)}
                   disabled={isSubmittingRating || ratingDraft.rating === 0}
+                  style={{
+                    padding: `${spacing.md} ${spacing.xl}`,
+                    background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '1rem',
+                    fontSize: typography.fontSize.base,
+                    fontWeight: typography.fontWeight.semibold,
+                    cursor: (isSubmittingRating || ratingDraft.rating === 0) ? 'not-allowed' : 'pointer',
+                    transition: 'all 0.3s ease',
+                    boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)',
+                    opacity: (isSubmittingRating || ratingDraft.rating === 0) ? 0.6 : 1
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isSubmittingRating && ratingDraft.rating !== 0) {
+                      e.target.style.transform = 'translateY(-2px)';
+                      e.target.style.boxShadow = '0 6px 20px rgba(34, 197, 94, 0.4)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isSubmittingRating && ratingDraft.rating !== 0) {
+                      e.target.style.transform = 'translateY(0)';
+                      e.target.style.boxShadow = '0 4px 15px rgba(34, 197, 94, 0.3)';
+                    }
+                  }}
                 >
                   {isSubmittingRating ? 'Submitting...' : 'Submit Rating'}
-                </Button>
-              </Card>
+                </button>
+              </div>
             )}
 
             {selectedIssue?.citizenRating && (
-              <Card style={{ marginTop: spacing.xl }}>
+              <div
+                style={{
+                  marginTop: spacing.xl,
+                  padding: spacing.xl,
+                  background: 'rgba(255, 255, 255, 0.8)',
+                  backdropFilter: 'blur(20px)',
+                  borderRadius: '1.5rem',
+                  border: '1px solid rgba(34, 197, 94, 0.2)',
+                  boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+                }}
+              >
                 <h3
                   style={{
-                    fontSize: typography.fontSize.lg,
-                    fontWeight: typography.fontWeight.semibold,
-                    color: colors.neutral[900],
+                    fontSize: typography.fontSize.xl,
+                    fontWeight: typography.fontWeight.bold,
+                    color: '#1e293b',
                     marginBottom: spacing.lg,
                   }}
                 >
@@ -1344,38 +2139,56 @@ const CitizenDashboard = ({
                     "{selectedIssue.citizenRatingComment}"
                   </p>
                 )}
-              </Card>
+              </div>
             )}
-          </Card>
+          </div>
         </div>
 
         {/* Sidebar */}
         <div>
           {issueTimeline && issueTimeline.length > 0 && (
-            <Card style={{ marginBottom: spacing.xl }}>
+            <div
+              style={{
+                padding: spacing.xl,
+                background: 'rgba(255, 255, 255, 0.8)',
+                backdropFilter: 'blur(20px)',
+                borderRadius: '1.5rem',
+                border: '1px solid rgba(34, 197, 94, 0.2)',
+                boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+                marginBottom: spacing.xl,
+              }}
+            >
               <h3
                 style={{
-                  fontSize: typography.fontSize.lg,
-                  fontWeight: typography.fontWeight.semibold,
-                  color: colors.neutral[900],
+                  fontSize: typography.fontSize.xl,
+                  fontWeight: typography.fontWeight.bold,
+                  color: '#1e293b',
                   marginBottom: spacing.lg,
                 }}
               >
                 Issue Timeline
               </h3>
               <Timeline events={issueTimeline} />
-            </Card>
+            </div>
           )}
 
           {selectedIssue?.rejectionReason && (
-            <Card style={{ marginBottom: spacing.xl, border: `2px solid ${colors.status.error}` }}>
+            <div
+              style={{
+                padding: spacing.lg,
+                marginBottom: spacing.xl,
+                background: 'rgba(220, 38, 38, 0.05)',
+                border: '2px solid rgba(220, 38, 38, 0.2)',
+                borderRadius: '1.5rem',
+              }}
+            >
               <div style={{ display: 'flex', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm }}>
-                <AlertCircle size={20} color={colors.status.error} />
+                <AlertCircle size={20} color="#dc2626" />
                 <h3
                   style={{
                     fontSize: typography.fontSize.base,
                     fontWeight: typography.fontWeight.semibold,
-                    color: colors.status.error,
+                    color: '#dc2626',
                     margin: 0,
                   }}
                 >
@@ -1391,18 +2204,26 @@ const CitizenDashboard = ({
               >
                 {selectedIssue.rejectionReason}
               </p>
-            </Card>
+            </div>
           )}
 
           {selectedIssue?.completionComment && (
-            <Card style={{ marginBottom: spacing.xl, border: `2px solid ${colors.status.success}` }}>
+            <div
+              style={{
+                padding: spacing.lg,
+                marginBottom: spacing.xl,
+                background: 'rgba(34, 197, 94, 0.05)',
+                border: '2px solid rgba(34, 197, 94, 0.2)',
+                borderRadius: '1.5rem',
+              }}
+            >
               <div style={{ display: 'flex', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm }}>
-                <CheckCircle size={20} color={colors.status.success} />
+                <CheckCircle size={20} color="#22c55e" />
                 <h3
                   style={{
                     fontSize: typography.fontSize.base,
                     fontWeight: typography.fontWeight.semibold,
-                    color: colors.status.success,
+                    color: '#22c55e',
                     margin: 0,
                   }}
                 >
@@ -1419,72 +2240,525 @@ const CitizenDashboard = ({
               >
                 {selectedIssue.completionComment}
               </p>
-            </Card>
+            </div>
           )}
         </div>
       </div>
     </motion.div>
   );
 
-  return (
-    <div style={{ fontFamily: typography.fontFamily }}>
-      {/* Mobile Header */}
-      {isMobile && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: `${spacing.md} ${spacing.lg}`,
-            backgroundColor: 'white',
-            borderBottom: `1px solid ${colors.neutral[200]}`,
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            zIndex: zIndex.sticky,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: spacing.sm }}>
-            <div
-              style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: borderRadius.full,
-                backgroundColor: colors.primary[600],
-                color: 'white',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: typography.fontWeight.bold,
-                fontSize: typography.fontSize.sm,
-              }}
-            >
-              CP
-            </div>
-            <span
-              style={{
-                fontSize: typography.fontSize.lg,
-                fontWeight: typography.fontWeight.bold,
-                color: colors.primary[600],
-              }}
-            >
-              CivicPulse
-            </span>
-          </div>
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+  const renderProfile = () => (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <div
+        style={{
+          padding: spacing.xl,
+          background: isDarkMode ? '#1e293b' : 'rgba(255, 255, 255, 0.8)',
+          backdropFilter: 'blur(20px)',
+          borderRadius: '1.5rem',
+          border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.2)',
+          boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+          maxWidth: '800px',
+          margin: '0 auto'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: spacing.xl, marginBottom: spacing.xl }}>
+          <div
             style={{
-              backgroundColor: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              padding: spacing.sm,
+              width: '100px',
+              height: '100px',
+              borderRadius: borderRadius.full,
+              background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+              color: 'white',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: typography.fontWeight.bold,
+              fontSize: typography.fontSize['3xl'],
+              boxShadow: '0 8px 24px rgba(34, 197, 94, 0.3)'
             }}
           >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+            {(user.fullName || user.email).charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <h1
+              style={{
+                fontSize: typography.fontSize['2xl'],
+                fontWeight: typography.fontWeight.bold,
+                color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                marginBottom: spacing.xs
+              }}
+            >
+              {user.fullName || user.email}
+            </h1>
+            <div
+              style={{
+                fontSize: typography.fontSize.base,
+                color: isDarkMode ? '#94a3b8' : colors.neutral[600]
+              }}
+            >
+              {user.role}
+            </div>
+          </div>
         </div>
-      )}
+
+        <div style={{ borderTop: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.2)', paddingTop: spacing.xl }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: spacing.lg }}>
+            <div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.sm,
+                  color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                  marginBottom: spacing.xs,
+                  fontWeight: typography.fontWeight.semibold
+                }}
+              >
+                Full Name
+              </div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.base,
+                  color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                  fontWeight: typography.fontWeight.medium
+                }}
+              >
+               {user.fullName || 'Not provided'}
+              </div>
+            </div>
+            <div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.sm,
+                  color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                  marginBottom: spacing.xs,
+                  fontWeight: typography.fontWeight.semibold
+                }}
+              >
+                Email
+              </div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.base,
+                  color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                  fontWeight: typography.fontWeight.medium
+                }}
+              >
+                {user.email}
+              </div>
+            </div>
+            <div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.sm,
+                  color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                  marginBottom: spacing.xs,
+                  fontWeight: typography.fontWeight.semibold
+                }}
+              >
+                Phone
+              </div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.base,
+                  color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                  fontWeight: typography.fontWeight.medium
+                }}
+              >
+                {user.phone || 'Not provided'}
+              </div>
+            </div>
+            <div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.sm,
+                  color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                  marginBottom: spacing.xs,
+                  fontWeight: typography.fontWeight.semibold
+                }}
+              >
+                District
+              </div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.base,
+                  color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                  fontWeight: typography.fontWeight.medium
+                }}
+              >
+                {user.district || 'Not provided'}
+              </div>
+            </div>
+            <div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.sm,
+                  color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                  marginBottom: spacing.xs,
+                  fontWeight: typography.fontWeight.semibold
+                }}
+              >
+                Area
+              </div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.base,
+                  color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                  fontWeight: typography.fontWeight.medium
+                }}
+              >
+                {user.area || 'Not provided'}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+
+  return (
+    <div style={{ 
+      fontFamily: typography.fontFamily,
+      background: isDarkMode ? '#0f172a' : 'linear-gradient(135deg, #f0fdf4 0%, #dbeafe 50%, #f0fdf4 100%)',
+      minHeight: '100vh',
+      transition: 'background 0.3s ease'
+    }}>
+      {/* Top Header */}
+      <div
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 1000,
+          backgroundColor: isDarkMode ? '#0f172a' : '#ffffff',
+          backdropFilter: 'blur(20px)',
+          borderBottom: `1px solid ${isDarkMode ? '#1e293b' : '#e2e8f0'}`,
+          padding: '0.75rem 2rem',
+          transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+          boxShadow: '0 4px 30px rgba(0, 0, 0, 0.05)'
+        }}
+      >
+        <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          {/* Logo */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }} onClick={() => onGoHome?.()}>
+            <span style={{ fontSize: '2.5rem', filter: 'drop-shadow(0 2px 8px rgba(34, 197, 94, 0.3))' }}>🏛️</span>
+            <span style={{ 
+              fontSize: '1.75rem', 
+              fontWeight: '800', 
+              background: 'linear-gradient(135deg, #22c55e 0%, #3b82f6 50%, #8b5cf6 100%)', 
+              WebkitBackgroundClip: 'text', 
+              WebkitTextFillColor: 'transparent',
+              letterSpacing: '-0.02em',
+              textShadow: '0 2px 10px rgba(34, 197, 94, 0.2)'
+            }}>CivicPulse</span>
+          </div>
+          
+          {/* Navigation and Actions */}
+          {!isMobile && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '2.5rem' }}>
+              <button
+                onClick={() => onGoHome?.()}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: isDarkMode ? '#f1f5f9' : '#1e293b',
+                  cursor: 'pointer',
+                  fontSize: '1rem',
+                  fontWeight: '600',
+                  padding: '0.5rem 1rem',
+                  borderRadius: '0.5rem',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.color = '#22c55e';
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
+                  e.target.style.backgroundColor = 'transparent';
+                }}
+              >
+                Home
+              </button>
+              <button
+                onClick={() => setActiveTab('overview')}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: isDarkMode ? '#f1f5f9' : '#1e293b',
+                  cursor: 'pointer',
+                  fontSize: '1rem',
+                  fontWeight: '600',
+                  padding: '0.5rem 1rem',
+                  borderRadius: '0.5rem',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.color = '#22c55e';
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
+                  e.target.style.backgroundColor = 'transparent';
+                }}
+              >
+                Dashboard
+              </button>
+              <button
+                onClick={() => setActiveTab('issues')}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: isDarkMode ? '#f1f5f9' : '#1e293b',
+                  cursor: 'pointer',
+                  fontSize: '1rem',
+                  fontWeight: '600',
+                  padding: '0.5rem 1rem',
+                  borderRadius: '0.5rem',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.color = '#22c55e';
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
+                  e.target.style.backgroundColor = 'transparent';
+                }}
+              >
+                My Issues
+              </button>
+              
+              {/* Notifications */}
+              <div style={{ position: 'relative' }}>
+                <button
+                  onClick={() => setShowNotifications(!showNotifications)}
+                  style={{
+                    position: 'relative',
+                    padding: '0.5rem',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.target.style.color = '#22c55e';
+                    e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                    e.target.style.borderRadius = '50%';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
+                    e.target.style.backgroundColor = 'transparent';
+                  }}
+                >
+                  <Bell size={20} color={isDarkMode ? '#f1f5f9' : '#1e293b'} />
+                  {unreadCount > 0 && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '-2px',
+                        right: '-2px',
+                        background: '#dc2626',
+                        color: 'white',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        minWidth: '18px',
+                        height: '18px',
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '0 4px'
+                      }}
+                    >
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
+                </button>
+              </div>
+              
+              {/* Theme Toggle */}
+              <button
+                onClick={() => onThemeToggle?.()}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '1.5rem',
+                  padding: '0.5rem',
+                  borderRadius: '50%',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.transform = 'rotate(20deg) scale(1.1)';
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.transform = 'rotate(0deg) scale(1)';
+                  e.target.style.backgroundColor = 'transparent';
+                }}
+              >
+                {isDarkMode ? '☀️' : '🌙'}
+              </button>
+              
+              {/* Profile */}
+              <button
+                onClick={() => setActiveTab('profile')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  padding: '0.5rem 1rem',
+                  background: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(34, 197, 94, 0.1)',
+                  border: 'none',
+                  borderRadius: '0.5rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(34, 197, 94, 0.2)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(34, 197, 94, 0.1)';
+                }}
+              >
+                <User size={20} color={isDarkMode ? '#e2e8f0' : '#1e293b'} />
+                <span style={{ fontSize: '0.875rem', fontWeight: '600', color: isDarkMode ? '#e2e8f0' : '#1e293b' }}>
+                  {user?.fullName || 'Profile'}
+                </span>
+              </button>
+            </div>
+          )}
+
+        {/* Notification Dropdown */}
+        {showNotifications && (
+          <div
+            style={{
+              position: 'fixed',
+              top: 'calc(0.75rem + 50px)',
+              right: '2rem',
+              width: '320px',
+              maxHeight: '400px',
+              background: isDarkMode ? '#1e293b' : 'white',
+              borderRadius: '0.75rem',
+              boxShadow: '0 10px 40px rgba(0, 0, 0, 0.15)',
+              border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.2)',
+              overflow: 'hidden',
+              zIndex: 1001
+            }}
+          >
+                <div
+                  style={{
+                    padding: spacing.lg,
+                    borderBottom: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.1)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                  }}
+                >
+                  <span style={{ fontWeight: typography.fontWeight.semibold, color: isDarkMode ? '#e2e8f0' : '#1e293b' }}>
+                    Notifications
+                  </span>
+                  {unreadCount > 0 && (
+                    <button
+                      onClick={() => onMarkAllAsRead?.()}
+                      style={{
+                        padding: `${spacing.xs} ${spacing.sm}`,
+                        background: 'transparent',
+                        color: '#22c55e',
+                        border: '1px solid #22c55e',
+                        borderRadius: borderRadius.sm,
+                        cursor: 'pointer',
+                        fontSize: typography.fontSize.xs,
+                        fontWeight: typography.fontWeight.medium,
+                        transition: 'all 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.backgroundColor = 'rgba(34, 197, 94, 0.1)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.backgroundColor = 'transparent';
+                      }}
+                    >
+                      Mark all read
+                    </button>
+                  )}
+                </div>
+                <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+                  {notifications.length === 0 ? (
+                    <div style={{ padding: spacing.xl, textAlign: 'center', color: isDarkMode ? '#94a3b8' : colors.neutral[600] }}>
+                      No notifications
+                    </div>
+                  ) : (
+                    notifications.map((notification) => (
+                      <div
+                        key={notification.id}
+                        onClick={() => {
+                          onNotificationClick?.(notification);
+                          setShowNotifications(false);
+                        }}
+                        style={{
+                          padding: spacing.md,
+                          borderBottom: isDarkMode ? '1px solid rgba(255, 255, 255, 0.05)' : '1px solid rgba(34, 197, 94, 0.1)',
+                          cursor: 'pointer',
+                          background: !notification.read ? (isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)') : 'transparent',
+                          transition: 'background 0.2s ease'
+                        }}
+                        onMouseEnter={(e) => {
+                          e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(34, 197, 94, 0.1)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.target.style.backgroundColor = !notification.read ? (isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)') : 'transparent';
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: spacing.sm }}>
+                          {!notification.read && (
+                            <div
+                              style={{
+                                width: '8px',
+                                height: '8px',
+                                borderRadius: borderRadius.full,
+                                background: '#22c55e',
+                                marginTop: '6px',
+                                flexShrink: 0
+                              }}
+                            />
+                          )}
+                          <div style={{ flex: 1 }}>
+                            <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? '#e2e8f0' : '#1e293b', marginBottom: spacing.xs }}>
+                              {notification.message}
+                            </div>
+                            <div style={{ fontSize: typography.fontSize.xs, color: isDarkMode ? '#94a3b8' : colors.neutral[600] }}>
+                              {formatDate(notification.createdAt)}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+
+          {/* Mobile Menu Toggle */}
+          {isMobile && (
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              style={{
+                backgroundColor: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                padding: spacing.sm,
+                borderRadius: borderRadius.full,
+                transition: 'all 0.2s ease'
+              }}
+            >
+              {isMobileMenuOpen ? <X size={24} color="#22c55e" /> : <Menu size={24} color="#22c55e" />}
+            </button>
+          )}
+        </div>
+      </div>
 
       {/* Overlay for mobile menu */}
       {isMobile && isMobileMenuOpen && (
@@ -1502,178 +2776,177 @@ const CitizenDashboard = ({
         />
       )}
 
-      {/* Sidebar */}
-      <aside
-        style={{
-          position: 'fixed',
-          left: 0,
-          top: 0,
-          bottom: 0,
-          width: isMobile ? '280px' : '280px',
-          backgroundColor: 'white',
-          borderRight: `1px solid ${colors.neutral[200]}`,
-          padding: spacing.lg,
-          display: 'flex',
-          flexDirection: 'column',
-          transform: isMobile ? (isMobileMenuOpen ? 'translateX(0)' : 'translateX(-100%)') : 'translateX(0)',
-          transition: `transform ${transitions.normal}`,
-          zIndex: isMobile ? zIndex.modal : zIndex.fixed,
-        }}
-      >
-        <div
+      {/* Mobile Sidebar */}
+      {isMobile && isMobileMenuOpen && (
+        <aside
           style={{
+            position: 'fixed',
+            left: 0,
+            top: '70px',
+            bottom: 0,
+            width: '280px',
+            background: isDarkMode ? '#1e293b' : 'rgba(255, 255, 255, 0.95)',
+            backdropFilter: 'blur(20px)',
+            borderRight: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.1)',
+            padding: spacing.xl,
             display: 'flex',
-            alignItems: 'center',
-            gap: spacing.sm,
-            marginBottom: spacing['2xl'],
+            flexDirection: 'column',
+            zIndex: zIndex.modal,
+            boxShadow: '4px 0 20px rgba(0, 0, 0, 0.05)'
           }}
         >
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: borderRadius.full,
-              backgroundColor: colors.primary[600],
-              color: 'white',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: typography.fontWeight.bold,
-              fontSize: typography.fontSize.lg,
-            }}
-          >
-            CP
-          </div>
-          <span
-            style={{
-              fontSize: typography.fontSize.xl,
-              fontWeight: typography.fontWeight.bold,
-              color: colors.primary[600],
-            }}
-          >
-            CivicPulse
-          </span>
-        </div>
-
-        <nav style={{ flex: 1 }}>
-          <button
-            onClick={() => setActiveTab('overview')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: spacing.md,
-              width: '100%',
-              padding: spacing.md,
-              border: 'none',
-              borderRadius: borderRadius.md,
-              backgroundColor: activeTab === 'overview' ? colors.primary[50] : 'transparent',
-              color: activeTab === 'overview' ? colors.primary[600] : colors.neutral[700],
-              cursor: 'pointer',
-              marginBottom: spacing.sm,
-              fontSize: typography.fontSize.base,
-              fontWeight: activeTab === 'overview' ? typography.fontWeight.semibold : typography.fontWeight.normal,
-            }}
-          >
-            <Home size={20} />
-            Dashboard
-          </button>
-          <button
-            onClick={() => setActiveTab('report')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: spacing.md,
-              width: '100%',
-              padding: spacing.md,
-              border: 'none',
-              borderRadius: borderRadius.md,
-              backgroundColor: activeTab === 'report' ? colors.primary[50] : 'transparent',
-              color: activeTab === 'report' ? colors.primary[600] : colors.neutral[700],
-              cursor: 'pointer',
-              marginBottom: spacing.sm,
-              fontSize: typography.fontSize.base,
-              fontWeight: activeTab === 'report' ? typography.fontWeight.semibold : typography.fontWeight.normal,
-            }}
-          >
-            <Plus size={20} />
-            Report Issue
-          </button>
-          <button
-            onClick={() => setActiveTab('issues')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: spacing.md,
-              width: '100%',
-              padding: spacing.md,
-              border: 'none',
-              borderRadius: borderRadius.md,
-              backgroundColor: activeTab === 'issues' ? colors.primary[50] : 'transparent',
-              color: activeTab === 'issues' ? colors.primary[600] : colors.neutral[700],
-              cursor: 'pointer',
-              marginBottom: spacing.sm,
-              fontSize: typography.fontSize.base,
-              fontWeight: activeTab === 'issues' ? typography.fontWeight.semibold : typography.fontWeight.normal,
-            }}
-          >
-            <FileText size={20} />
-            My Issues
-          </button>
-        </nav>
-
-        <div style={{ borderTop: `1px solid ${colors.neutral[200]}`, paddingTop: spacing.lg }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: spacing.md,
-              marginBottom: spacing.lg,
-            }}
-          >
-            <ThemeToggle isDarkMode={isDarkMode} onToggle={onThemeToggle} />
-            <NotificationBell
-              notifications={notifications}
-              unreadCount={unreadCount}
-              onNotificationClick={onNotificationClick}
-              onMarkAsRead={onMarkAsRead}
-              onMarkAllAsRead={onMarkAllAsRead}
-              onClearAll={onClearAll}
-              isDarkMode={isDarkMode}
-            />
-            <div style={{ flex: 1 }}>
-              <div
-                style={{
-                  fontSize: typography.fontSize.sm,
-                  fontWeight: typography.fontWeight.medium,
-                  color: colors.neutral[900],
-                }}
-              >
-                {user.fullName || user.email}
-              </div>
-              <div
-                style={{
-                  fontSize: typography.fontSize.xs,
-                  color: colors.neutral[600],
-                }}
-              >
-                {user.role}
-              </div>
-            </div>
-          </div>
-          <Button variant="ghost" fullWidth onClick={onLogout}>
-            <LogOut size={18} />
-            Logout
-          </Button>
-        </div>
-      </aside>
+          <nav style={{ flex: 1 }}>
+            <button
+              onClick={() => {
+                onGoHome?.();
+                setIsMobileMenuOpen(false);
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: spacing.md,
+                width: '100%',
+                padding: spacing.md,
+                border: 'none',
+                borderRadius: borderRadius.lg,
+                backgroundColor: 'transparent',
+                color: isDarkMode ? '#e2e8f0' : colors.neutral[700],
+                cursor: 'pointer',
+                marginBottom: spacing.sm,
+                fontSize: typography.fontSize.base,
+                fontWeight: typography.fontWeight.normal,
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(34, 197, 94, 0.1)';
+                e.target.style.color = '#22c55e';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.backgroundColor = 'transparent';
+                e.target.style.color = isDarkMode ? '#e2e8f0' : colors.neutral[700];
+              }}
+            >
+              <Home size={20} />
+              Home
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab('overview');
+                setIsMobileMenuOpen(false);
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: spacing.md,
+                width: '100%',
+                padding: spacing.md,
+                border: 'none',
+                borderRadius: borderRadius.lg,
+                backgroundColor: activeTab === 'overview' ? 'rgba(34, 197, 94, 0.1)' : 'transparent',
+                color: activeTab === 'overview' ? '#22c55e' : (isDarkMode ? '#e2e8f0' : colors.neutral[700]),
+                cursor: 'pointer',
+                marginBottom: spacing.sm,
+                fontSize: typography.fontSize.base,
+                fontWeight: activeTab === 'overview' ? typography.fontWeight.semibold : typography.fontWeight.normal,
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                if (activeTab !== 'overview') {
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(34, 197, 94, 0.1)';
+                  e.target.style.color = '#22c55e';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (activeTab !== 'overview') {
+                  e.target.style.backgroundColor = 'transparent';
+                  e.target.style.color = isDarkMode ? '#e2e8f0' : colors.neutral[700];
+                }
+              }}
+            >
+              <Home size={20} />
+              Dashboard
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab('report');
+                setIsMobileMenuOpen(false);
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: spacing.md,
+                width: '100%',
+                padding: spacing.md,
+                border: 'none',
+                borderRadius: borderRadius.lg,
+                backgroundColor: activeTab === 'report' ? 'rgba(34, 197, 94, 0.1)' : 'transparent',
+                color: activeTab === 'report' ? '#22c55e' : (isDarkMode ? '#e2e8f0' : colors.neutral[700]),
+                cursor: 'pointer',
+                marginBottom: spacing.sm,
+                fontSize: typography.fontSize.base,
+                fontWeight: activeTab === 'report' ? typography.fontWeight.semibold : typography.fontWeight.normal,
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                if (activeTab !== 'report') {
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(34, 197, 94, 0.1)';
+                  e.target.style.color = '#22c55e';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (activeTab !== 'report') {
+                  e.target.style.backgroundColor = 'transparent';
+                  e.target.style.color = isDarkMode ? '#e2e8f0' : colors.neutral[700];
+                }
+              }}
+            >
+              <Plus size={20} />
+              Report Issue
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab('issues');
+                setIsMobileMenuOpen(false);
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: spacing.md,
+                width: '100%',
+                padding: spacing.md,
+                border: 'none',
+                borderRadius: borderRadius.lg,
+                backgroundColor: activeTab === 'issues' ? 'rgba(34, 197, 94, 0.1)' : 'transparent',
+                color: activeTab === 'issues' ? '#22c55e' : (isDarkMode ? '#e2e8f0' : colors.neutral[700]),
+                cursor: 'pointer',
+                marginBottom: spacing.sm,
+                fontSize: typography.fontSize.base,
+                fontWeight: activeTab === 'issues' ? typography.fontWeight.semibold : typography.fontWeight.normal,
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                if (activeTab !== 'issues') {
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(34, 197, 94, 0.05)';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (activeTab !== 'issues') {
+                  e.target.style.backgroundColor = 'transparent';
+                }
+              }}
+            >
+              <FileText size={20} />
+              My Issues
+            </button>
+          </nav>
+        </aside>
+      )}
 
       {/* Main Content */}
       <main
         style={{
-          marginLeft: isMobile ? '0' : '280px',
-          padding: isMobile ? `${spacing.lg} ${spacing.md} ${spacing.md}` : spacing.xl,
-          paddingTop: isMobile ? '60px' : spacing.xl,
-          backgroundColor: colors.neutral[50],
+          padding: isMobile ? `${spacing.xl} ${spacing.md}` : spacing.xl,
+          paddingTop: '90px',
           minHeight: '100vh',
         }}
       >
@@ -1713,6 +2986,7 @@ const CitizenDashboard = ({
             {activeTab === 'overview' && renderOverview()}
             {activeTab === 'report' && renderReportForm()}
             {activeTab === 'issues' && renderIssuesList()}
+            {activeTab === 'profile' && renderProfile()}
           </>
         )}
       </main>

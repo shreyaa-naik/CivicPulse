@@ -2,6 +2,7 @@ package com.civicpulse.backend.service;
 
 import com.civicpulse.backend.dto.LoginRequest;
 import com.civicpulse.backend.dto.RegisterRequest;
+import com.civicpulse.backend.dto.UpdateProfileRequest;
 import com.civicpulse.backend.dto.UserResponse;
 import com.civicpulse.backend.dto.UserWithMatchResponse;
 import com.civicpulse.backend.dto.WorkerDetailResponse;
@@ -236,6 +237,47 @@ public class UserService {
         }
 
         return user;
+    }
+
+    /**
+     * Update user profile information
+     */
+    public User updateUserProfile(UpdateProfileRequest request) {
+        // Find user by email from request instead of using authentication
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new RuntimeException("User not found with email: " + request.getEmail()));
+        
+        if (request.getFullName() != null && !request.getFullName().trim().isEmpty()) {
+            user.setFullName(request.getFullName().trim());
+        }
+        
+        if (request.getPhone() != null) {
+            user.setPhone(request.getPhone().trim());
+        }
+        
+        // Update district and area based on user role
+        if (user.getRole() == Role.CITIZEN) {
+            if (request.getDistrict() != null && !request.getDistrict().trim().isEmpty()) {
+                user.setDistrict(request.getDistrict().trim());
+            }
+            if (request.getArea() != null && !request.getArea().trim().isEmpty()) {
+                user.setArea(request.getArea().trim());
+            }
+        } else if (user.getRole() == Role.OFFICER) {
+            if (request.getDistrict() != null && !request.getDistrict().trim().isEmpty()) {
+                user.setDistrict(request.getDistrict().trim());
+            }
+            // Officers cannot change their area
+        } else if (user.getRole() == Role.WORKER) {
+            if (request.getDistrict() != null && !request.getDistrict().trim().isEmpty()) {
+                user.setDistrict(request.getDistrict().trim());
+            }
+            if (request.getArea() != null && !request.getArea().trim().isEmpty()) {
+                user.setArea(request.getArea().trim());
+            }
+        }
+        
+        return userRepository.save(user);
     }
 
     /**

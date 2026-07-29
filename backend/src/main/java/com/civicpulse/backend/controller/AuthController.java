@@ -2,6 +2,7 @@ package com.civicpulse.backend.controller;
 
 import com.civicpulse.backend.dto.LoginRequest;
 import com.civicpulse.backend.dto.RegisterRequest;
+import com.civicpulse.backend.dto.UpdateProfileRequest;
 import com.civicpulse.backend.entity.User;
 import com.civicpulse.backend.entity.Role;
 import com.civicpulse.backend.service.UserService;
@@ -10,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -44,12 +46,33 @@ public class AuthController {
                 loggedInUser.getEmail(),
                 loggedInUser.getRole().name(),
                 loggedInUser.getDistrict(),
-                loggedInUser.getArea()
+                loggedInUser.getArea(),
+                loggedInUser.getPhone()
         );
         return ResponseEntity.ok(response);
     }
 
+    @PutMapping("/update-profile")
+    public ResponseEntity<UpdateProfileResponse> updateProfile(@RequestBody UpdateProfileRequest request) {
+        try {
+            User updatedUser = userService.updateUserProfile(request);
+            UpdateProfileResponse response = new UpdateProfileResponse(
+                    "Profile updated successfully",
+                    updatedUser.getFullName(),
+                    updatedUser.getPhone(),
+                    updatedUser.getDistrict(),
+                    updatedUser.getArea()
+            );
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new UpdateProfileResponse("Error updating profile: " + e.getMessage(), null, null, null, null));
+        }
+    }
+
     public record RegisterResponse(String message, Long userId) {}
 
-    public record LoginResponse(String message, String token, Long userId, String fullName, String email, String role, String district, String area) {}
+    public record LoginResponse(String message, String token, Long userId, String fullName, String email, String role, String district, String area, String phone) {}
+
+    public record UpdateProfileResponse(String message, String fullName, String phone, String district, String area) {}
 }

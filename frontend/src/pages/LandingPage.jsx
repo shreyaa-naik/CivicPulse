@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-const LandingPage = ({ onSetAuthMode }) => {
+const LandingPage = ({ onSetAuthMode, user, onGoToDashboard, onLogout }) => {
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -95,7 +95,7 @@ const LandingPage = ({ onSetAuthMode }) => {
         backgroundColor: scrolled ? (isDarkMode ? 'rgba(15, 23, 42, 0.98)' : 'rgba(255, 255, 255, 0.98)') : (isDarkMode ? '#0f172a' : '#ffffff'),
         backdropFilter: 'blur(20px)',
         borderBottom: `1px solid ${isDarkMode ? '#1e293b' : '#e2e8f0'}`,
-        padding: '1.25rem 2rem',
+        padding: '0.75rem 2rem',
         transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
         boxShadow: scrolled ? (isDarkMode ? '0 4px 30px rgba(0, 0, 0, 0.3)' : '0 4px 30px rgba(0, 0, 0, 0.1)') : 'none'
       }}>
@@ -211,7 +211,7 @@ const LandingPage = ({ onSetAuthMode }) => {
               How It Works
             </button>
             <button 
-              onClick={() => onSetAuthMode('login')} 
+              onClick={() => user ? onGoToDashboard?.() : onSetAuthMode('login')} 
               style={{ 
                 background: 'none', 
                 border: 'none', 
@@ -256,57 +256,89 @@ const LandingPage = ({ onSetAuthMode }) => {
             >
               {isDarkMode ? '☀️' : '🌙'}
             </button>
-            <button 
-              onClick={() => onSetAuthMode('login')} 
-              style={{ 
-                padding: '0.75rem 2rem', 
-                backgroundColor: 'transparent', 
-                color: isDarkMode ? '#f1f5f9' : '#1e293b', 
-                border: `2px solid ${isDarkMode ? '#22c55e' : '#22c55e'}`, 
-                borderRadius: '0.75rem', 
-                cursor: 'pointer', 
-                fontSize: '1rem', 
-                fontWeight: '700', 
-                transition: 'all 0.3s ease' 
-              }}
-              onMouseEnter={(e) => { 
-                e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)'; 
-                e.target.style.transform = 'translateY(-2px)';
-                e.target.style.boxShadow = '0 4px 15px rgba(34, 197, 94, 0.2)';
-              }} 
-              onMouseLeave={(e) => { 
-                e.target.style.backgroundColor = 'transparent'; 
-                e.target.style.transform = 'translateY(0)';
-                e.target.style.boxShadow = 'none';
-              }}
-            >
-              Login
-            </button>
-            <button 
-              onClick={() => onSetAuthMode('register')} 
-              style={{ 
-                padding: '0.75rem 2rem', 
-                background: 'linear-gradient(135deg, #22c55e, #3b82f6)', 
-                color: 'white', 
-                border: 'none', 
-                borderRadius: '0.75rem', 
-                cursor: 'pointer', 
-                fontSize: '1rem', 
-                fontWeight: '700', 
-                transition: 'all 0.3s ease',
-                boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)'
-              }}
-              onMouseEnter={(e) => { 
-                e.target.style.transform = 'translateY(-2px)'; 
-                e.target.style.boxShadow = '0 6px 20px rgba(34, 197, 94, 0.4)';
-              }} 
-              onMouseLeave={(e) => { 
-                e.target.style.transform = 'translateY(0)'; 
-                e.target.style.boxShadow = '0 4px 15px rgba(34, 197, 94, 0.3)';
-              }}
-            >
-              Sign Up
-            </button>
+            {user ? (
+              <>
+                <button 
+                  onClick={onLogout} 
+                  style={{ 
+                    padding: '0.75rem 2rem', 
+                    background: 'linear-gradient(135deg, #dc2626, #ef4444)', 
+                    color: 'white', 
+                    border: 'none', 
+                    borderRadius: '0.75rem', 
+                    cursor: 'pointer', 
+                    fontSize: '1rem', 
+                    fontWeight: '700', 
+                    transition: 'all 0.3s ease',
+                    boxShadow: '0 4px 15px rgba(220, 38, 38, 0.3)'
+                  }}
+                  onMouseEnter={(e) => { 
+                    e.target.style.transform = 'translateY(-2px)'; 
+                    e.target.style.boxShadow = '0 6px 20px rgba(220, 38, 38, 0.4)';
+                  }} 
+                  onMouseLeave={(e) => { 
+                    e.target.style.transform = 'translateY(0)'; 
+                    e.target.style.boxShadow = '0 4px 15px rgba(220, 38, 38, 0.3)';
+                  }}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <button 
+                  onClick={() => onSetAuthMode('login')} 
+                  style={{ 
+                    padding: '0.75rem 2rem', 
+                    backgroundColor: 'transparent', 
+                    color: isDarkMode ? '#f1f5f9' : '#1e293b', 
+                    border: `2px solid ${isDarkMode ? '#22c55e' : '#22c55e'}`, 
+                    borderRadius: '0.75rem', 
+                    cursor: 'pointer', 
+                    fontSize: '1rem', 
+                    fontWeight: '700', 
+                    transition: 'all 0.3s ease' 
+                  }}
+                  onMouseEnter={(e) => { 
+                    e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)'; 
+                    e.target.style.transform = 'translateY(-2px)';
+                    e.target.style.boxShadow = '0 4px 15px rgba(34, 197, 94, 0.2)';
+                  }} 
+                  onMouseLeave={(e) => { 
+                    e.target.style.backgroundColor = 'transparent'; 
+                    e.target.style.transform = 'translateY(0)';
+                    e.target.style.boxShadow = 'none';
+                  }}
+                >
+                  Login
+                </button>
+                <button 
+                  onClick={() => onSetAuthMode('register')} 
+                  style={{ 
+                    padding: '0.75rem 2rem', 
+                    background: 'linear-gradient(135deg, #22c55e, #3b82f6)', 
+                    color: 'white', 
+                    border: 'none', 
+                    borderRadius: '0.75rem', 
+                    cursor: 'pointer', 
+                    fontSize: '1rem', 
+                    fontWeight: '700', 
+                    transition: 'all 0.3s ease',
+                    boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)'
+                  }}
+                  onMouseEnter={(e) => { 
+                    e.target.style.transform = 'translateY(-2px)'; 
+                    e.target.style.boxShadow = '0 6px 20px rgba(34, 197, 94, 0.4)';
+                  }} 
+                  onMouseLeave={(e) => { 
+                    e.target.style.transform = 'translateY(0)'; 
+                    e.target.style.boxShadow = '0 4px 15px rgba(34, 197, 94, 0.3)';
+                  }}
+                >
+                  Sign Up
+                </button>
+              </>
+            )}
           </div>
         </div>
       </nav>
