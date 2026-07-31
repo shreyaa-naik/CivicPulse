@@ -4,7 +4,7 @@ import {
   Home, CheckCircle, AlertTriangle, LogOut, MapPin, Calendar, 
   Clock, TrendingUp, Upload, ArrowRight, Search, Filter, 
   Shield, FileText, Wrench, Camera, XCircle, Menu, X,
-  Star
+  Star, Bell, User
 } from 'lucide-react';
 import { colors, spacing, borderRadius, shadows, typography, transitions, zIndex } from '../../styles/designSystem';
 import { useResponsive } from '../../hooks/useResponsive';
@@ -51,11 +51,15 @@ const WorkerDashboard = ({
   getSLABadge,
   getRemainingTime,
   issueTimeline,
+  onGoHome,
 }) => {
   const { isMobile } = useResponsive();
   const [completionImages, setCompletionImages] = useState([]);
   const [escalationImages, setEscalationImages] = useState([]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showIssueDetail, setShowIssueDetail] = useState(false);
+  const [workerFilter, setWorkerFilter] = useState('all');
+  const [showNotifications, setShowNotifications] = useState(false);
 
   // Debug logging for worker issue data
   useEffect(() => {
@@ -106,6 +110,10 @@ const WorkerDashboard = ({
       setEscalationImages(escalationImages.filter((_, i) => i !== index));
     }
   };
+
+  const filteredWorkerIssues = workerFilter === 'all' 
+    ? workerIssues 
+    : workerIssues.filter(issue => issue.status === workerFilter);
 
   const renderOverview = () => (
     <motion.div
@@ -366,38 +374,333 @@ const WorkerDashboard = ({
         </Card>
       </div>
 
-      {/* Task List */}
+      {/* Task List with Card Layout */}
       <Card isDarkMode={isDarkMode}>
-        <h3
-          style={{
-            fontSize: typography.fontSize.lg,
-            fontWeight: typography.fontWeight.semibold,
-            color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
-            marginBottom: spacing.lg,
-          }}
-        >
-          Your Tasks
-        </h3>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.lg }}>
+          <h3
+            style={{
+              fontSize: typography.fontSize.lg,
+              fontWeight: typography.fontWeight.semibold,
+              color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+            }}
+          >
+            Your Tasks
+          </h3>
+          <select
+            value={workerFilter}
+            onChange={(e) => setWorkerFilter(e.target.value)}
+            style={{
+              padding: '0.5rem 1rem',
+              borderRadius: borderRadius.md,
+              border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
+              backgroundColor: isDarkMode ? colors.neutral[800] : 'white',
+              color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+              fontSize: typography.fontSize.sm,
+              cursor: 'pointer'
+            }}
+          >
+            <option value="all">All Tasks</option>
+            <option value="ASSIGNED">Assigned</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="VERIFIED">Verified</option>
+          </select>
+        </div>
 
         {isLoadingWorkerIssues ? (
           <div style={{ textAlign: 'center', padding: spacing['3xl'] }}>
             <div style={{ color: isDarkMode ? colors.neutral[500] : colors.neutral[500] }}>Loading tasks...</div>
           </div>
-        ) : workerIssues.length === 0 ? (
+        ) : filteredWorkerIssues.length === 0 ? (
           <EmptyState
             icon="inbox"
-            title="No tasks assigned"
-            description="You haven't been assigned any civic maintenance tasks yet."
+            title="No tasks found"
+            description={workerFilter === 'all' ? "You haven't been assigned any civic maintenance tasks yet." : `No tasks with status "${workerFilter}"`}
           />
         ) : (
-          <Table
-            columns={issueColumns}
-            data={workerIssues}
-            onRowClick={(issue) => setSelectedWorkerIssue(issue)}
-            pagination
-            pageSize={10}
-          />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: spacing.lg }}>
+            {filteredWorkerIssues.map((issue) => (
+              <Card
+                key={issue.issueId}
+                hover
+                isDarkMode={isDarkMode}
+                onClick={() => {
+                  setSelectedWorkerIssue(issue);
+                  setShowIssueDetail(true);
+                }}
+                style={{ cursor: 'pointer' }}
+              >
+                <div style={{ marginBottom: spacing.md }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: spacing.sm }}>
+                    <h4
+                      style={{
+                        fontSize: typography.fontSize.base,
+                        fontWeight: typography.fontWeight.semibold,
+                        color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                        flex: 1,
+                        marginRight: spacing.sm
+                      }}
+                    >
+                      {issue.title}
+                    </h4>
+                    <PriorityBadge priority={issue.priority} />
+                  </div>
+                  <p
+                    style={{
+                      fontSize: typography.fontSize.sm,
+                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+                      marginBottom: spacing.md,
+                      display: '-webkit-box',
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {issue.description}
+                  </p>
+                </div>
+
+                <div style={{ display: 'flex', gap: spacing.sm, marginBottom: spacing.md, flexWrap: 'wrap' }}>
+                  <StatusBadge status={issue.status} />
+                  <span
+                    style={{
+                      fontSize: typography.fontSize.xs,
+                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+                      padding: '0.25rem 0.5rem',
+                      backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[100],
+                      borderRadius: borderRadius.sm,
+                    }}
+                  >
+                    {issue.category}
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: typography.fontSize.xs, color: isDarkMode ? colors.neutral[400] : colors.neutral[600] }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: spacing.xs }}>
+                    <MapPin size={14} />
+                    <span>{issue.location}</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: spacing.xs }}>
+                    <Calendar size={14} />
+                    <span>{formatDate(issue.createdAt)}</span>
+                  </div>
+                </div>
+
+                {issue.deadline && issue.slaStatus !== 'COMPLETED' && (
+                  <div style={{ marginTop: spacing.sm }}>
+                    {getSLABadge(issue.slaStatus)}
+                    <span style={{ marginLeft: spacing.sm, fontSize: typography.fontSize.xs, color: isDarkMode ? colors.neutral[400] : colors.neutral[600] }}>
+                      {getRemainingTime(issue.deadline, issue.slaStatus)}
+                    </span>
+                  </div>
+                )}
+              </Card>
+            ))}
+          </div>
         )}
+      </Card>
+    </motion.div>
+  );
+
+  const renderProfile = () => (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <div style={{ marginBottom: spacing.xl }}>
+        <h1
+          style={{
+            fontSize: typography.fontSize['3xl'],
+            fontWeight: typography.fontWeight.bold,
+            color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+            marginBottom: spacing.sm,
+          }}
+        >
+          My Profile
+        </h1>
+        <p
+          style={{
+            fontSize: typography.fontSize.lg,
+            color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+          }}
+        >
+          Manage your account settings and information
+        </p>
+      </div>
+
+      <Card isDarkMode={isDarkMode}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: spacing.xl, marginBottom: spacing.xl }}>
+          <div
+            style={{
+              width: '100px',
+              height: '100px',
+              borderRadius: borderRadius.full,
+              background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '2.5rem',
+              color: 'white',
+              fontWeight: typography.fontWeight.bold,
+            }}
+          >
+            {(user?.fullName || user?.email || 'W').charAt(0).toUpperCase()}
+          </div>
+          <div style={{ flex: 1 }}>
+            <h2
+              style={{
+                fontSize: typography.fontSize['2xl'],
+                fontWeight: typography.fontWeight.bold,
+                color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                marginBottom: spacing.xs,
+              }}
+            >
+              {user?.fullName || user?.email || 'Worker User'}
+            </h2>
+            <div
+              style={{
+                fontSize: typography.fontSize.base,
+                color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+                marginBottom: spacing.sm,
+              }}
+            >
+              {user?.role || 'WORKER'}
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: spacing.lg }}>
+          <div>
+            <div
+              style={{
+                fontSize: typography.fontSize.sm,
+                color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+                marginBottom: spacing.xs,
+              }}
+            >
+              Full Name
+            </div>
+            <div
+              style={{
+                fontSize: typography.fontSize.base,
+                fontWeight: typography.fontWeight.medium,
+                color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+              }}
+            >
+              {user?.fullName || user?.name || 'Not provided'}
+            </div>
+          </div>
+          <div>
+            <div
+              style={{
+                fontSize: typography.fontSize.sm,
+                color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+                marginBottom: spacing.xs,
+              }}
+            >
+              Email
+            </div>
+            <div
+              style={{
+                fontSize: typography.fontSize.base,
+                color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
+              }}
+            >
+              {user?.email || 'Not provided'}
+            </div>
+          </div>
+          <div>
+            <div
+              style={{
+                fontSize: typography.fontSize.sm,
+                color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+                marginBottom: spacing.xs,
+              }}
+            >
+              Role
+            </div>
+            <div
+              style={{
+                fontSize: typography.fontSize.base,
+                fontWeight: typography.fontWeight.medium,
+                color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+              }}
+            >
+              {user?.role || 'WORKER'}
+            </div>
+          </div>
+          {user?.district && (
+            <div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.sm,
+                  color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+                  marginBottom: spacing.xs,
+                }}
+              >
+                District
+              </div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.base,
+                  color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
+                }}
+              >
+                {user.district}
+              </div>
+            </div>
+          )}
+          {user?.area && (
+            <div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.sm,
+                  color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+                  marginBottom: spacing.xs,
+                }}
+              >
+                Area
+              </div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.base,
+                  color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
+                }}
+              >
+                {user.area}
+              </div>
+            </div>
+          )}
+          {user?.phone && (
+            <div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.sm,
+                  color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+                  marginBottom: spacing.xs,
+                }}
+              >
+                Phone
+              </div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.base,
+                  color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
+                }}
+              >
+                {user.phone}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}` }}>
+          <Button variant="danger" onClick={onLogout} fullWidth>
+            <LogOut size={18} />
+            Logout
+          </Button>
+        </div>
       </Card>
     </motion.div>
   );
@@ -419,7 +722,10 @@ const WorkerDashboard = ({
         }}
       >
         <div>
-          <Button variant="ghost" onClick={() => setSelectedWorkerIssue(null)}>
+          <Button variant="ghost" onClick={() => {
+            setShowIssueDetail(false);
+            setSelectedWorkerIssue(null);
+          }}>
             ← Back to Tasks
           </Button>
           <h1
@@ -1287,25 +1593,23 @@ const WorkerDashboard = ({
 
   return (
     <div style={{ fontFamily: typography.fontFamily }}>
-      {/* Mobile Header */}
-      {isMobile && (
-        <div
-          style={{
-            position: 'sticky',
-            top: 0,
-            zIndex: 1000,
-            backgroundColor: isDarkMode ? '#0f172a' : '#ffffff',
-            backdropFilter: 'blur(20px)',
-            borderBottom: `1px solid ${isDarkMode ? '#1e293b' : '#e2e8f0'}`,
-            padding: '1.25rem 2rem',
-            transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-            boxShadow: '0 4px 30px rgba(0, 0, 0, 0.05)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+      {/* Top Header */}
+      <div
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 1000,
+          backgroundColor: isDarkMode ? '#0f172a' : '#ffffff',
+          backdropFilter: 'blur(20px)',
+          borderBottom: `1px solid ${isDarkMode ? '#1e293b' : '#e2e8f0'}`,
+          padding: '0.75rem 2rem',
+          transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+          boxShadow: '0 4px 30px rgba(0, 0, 0, 0.05)'
+        }}
+      >
+        <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          {/* Logo */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }}>
             <span style={{ fontSize: '2.5rem', filter: 'drop-shadow(0 2px 8px rgba(34, 197, 94, 0.3))' }}>🏛️</span>
             <span style={{ 
               fontSize: '1.75rem', 
@@ -1317,163 +1621,403 @@ const WorkerDashboard = ({
               textShadow: '0 2px 10px rgba(34, 197, 94, 0.2)'
             }}>CivicPulse</span>
           </div>
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            style={{
-              backgroundColor: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '0.5rem',
-            }}
-          >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-      )}
-
-      {/* Overlay for mobile menu */}
-      {isMobile && isMobileMenuOpen && (
-        <div
-          onClick={() => setIsMobileMenuOpen(false)}
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            zIndex: zIndex.modalBackdrop,
-          }}
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside
-        style={{
-          position: 'fixed',
-          left: 0,
-          top: 0,
-          bottom: 0,
-          width: '280px',
-          backgroundColor: 'white',
-          borderRight: `1px solid ${colors.neutral[200]}`,
-          padding: spacing.lg,
-          display: 'flex',
-          flexDirection: 'column',
-          transform: isMobile ? (isMobileMenuOpen ? 'translateX(0)' : 'translateX(-100%)') : 'translateX(0)',
-          transition: `transform ${transitions.normal}`,
-          zIndex: isMobile ? zIndex.modal : zIndex.fixed,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: spacing.sm,
-            marginBottom: spacing['2xl'],
-          }}
-        >
-          <span style={{ fontSize: '2.5rem', filter: 'drop-shadow(0 2px 8px rgba(34, 197, 94, 0.3))' }}>🏛️</span>
-          <div>
-            <span style={{ 
-              fontSize: '1.75rem', 
-              fontWeight: '800', 
-              background: 'linear-gradient(135deg, #22c55e 0%, #3b82f6 50%, #8b5cf6 100%)', 
-              WebkitBackgroundClip: 'text', 
-              WebkitTextFillColor: 'transparent',
-              letterSpacing: '-0.02em',
-              textShadow: '0 2px 10px rgba(34, 197, 94, 0.2)'
-            }}>CivicPulse</span>
-            <div
+          
+          {/* Navigation and Actions */}
+          {!isMobile && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '2.5rem' }}>
+              <button
+                onClick={() => onGoHome?.()}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: isDarkMode ? '#f1f5f9' : '#1e293b',
+                  cursor: 'pointer',
+                  fontSize: '1rem',
+                  fontWeight: '600',
+                  padding: '0.5rem 1rem',
+                  borderRadius: '0.5rem',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.color = '#22c55e';
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
+                  e.target.style.backgroundColor = 'transparent';
+                }}
+              >
+                Home
+              </button>
+              <button
+                onClick={() => {
+                  setActiveTab('overview');
+                  setShowIssueDetail(false);
+                }}
+                style={{
+                  background: activeTab === 'overview' && !showIssueDetail ? (isDarkMode ? 'rgba(34, 197, 94, 0.2)' : 'rgba(34, 197, 94, 0.15)') : 'none',
+                  border: activeTab === 'overview' && !showIssueDetail ? `1px solid ${isDarkMode ? '#22c55e' : '#22c55e'}` : 'none',
+                  color: activeTab === 'overview' && !showIssueDetail ? '#22c55e' : (isDarkMode ? '#f1f5f9' : '#1e293b'),
+                  cursor: 'pointer',
+                  fontSize: '1rem',
+                  fontWeight: '600',
+                  padding: '0.5rem 1rem',
+                  borderRadius: '0.5rem',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  if (activeTab !== 'overview' || showIssueDetail) {
+                    e.target.style.color = '#22c55e';
+                    e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (activeTab !== 'overview' || showIssueDetail) {
+                    e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
+                    e.target.style.backgroundColor = 'transparent';
+                  }
+                }}
+              >
+                Dashboard
+              </button>
+              
+              {/* Notifications */}
+              <div style={{ position: 'relative' }}>
+                <button
+                  onClick={() => setShowNotifications(!showNotifications)}
+                  style={{
+                    position: 'relative',
+                    padding: '0.5rem',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.target.style.color = '#22c55e';
+                    e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                    e.target.style.borderRadius = '50%';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
+                    e.target.style.backgroundColor = 'transparent';
+                  }}
+                >
+                  <Bell size={20} color={isDarkMode ? '#f1f5f9' : '#1e293b'} />
+                  {unreadCount > 0 && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '-2px',
+                        right: '-2px',
+                        background: '#dc2626',
+                        color: 'white',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        minWidth: '18px',
+                        height: '18px',
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '0 4px'
+                      }}
+                    >
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
+                </button>
+              </div>
+              
+              {/* Theme Toggle */}
+              <button
+                onClick={() => onThemeToggle?.()}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '1.5rem',
+                  padding: '0.5rem',
+                  borderRadius: '50%',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.transform = 'rotate(20deg) scale(1.1)';
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.transform = 'rotate(0deg) scale(1)';
+                  e.target.style.backgroundColor = 'transparent';
+                }}
+              >
+                {isDarkMode ? '☀️' : '🌙'}
+              </button>
+              
+              {/* Profile */}
+              <button
+                onClick={() => setActiveTab('profile')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  padding: '0.5rem 1rem',
+                  background: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(34, 197, 94, 0.1)',
+                  border: 'none',
+                  borderRadius: '0.5rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(34, 197, 94, 0.2)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(34, 197, 94, 0.1)';
+                }}
+              >
+                <User size={20} color={isDarkMode ? '#e2e8f0' : '#1e293b'} />
+                <span style={{ fontSize: '0.875rem', fontWeight: '600', color: isDarkMode ? '#e2e8f0' : '#1e293b' }}>
+                  {user?.fullName || user?.name || 'Profile'}
+                </span>
+              </button>
+            </div>
+          )}
+          
+          {/* Mobile Menu Toggle */}
+          {isMobile && (
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               style={{
-                fontSize: typography.fontSize.xs,
-                color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+                backgroundColor: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                padding: '0.5rem',
               }}
             >
-              Worker Portal
-            </div>
-          </div>
+              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          )}
         </div>
+      </div>
 
-        <nav style={{ flex: 1 }}>
+      {/* Notification Dropdown */}
+      {showNotifications && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 'calc(0.75rem + 50px)',
+            right: '2rem',
+            width: '320px',
+            maxHeight: '400px',
+            background: isDarkMode ? '#1e293b' : 'white',
+            borderRadius: '0.75rem',
+            boxShadow: '0 10px 40px rgba(0, 0, 0, 0.15)',
+            border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.2)',
+            overflow: 'hidden',
+            zIndex: 1001
+          }}
+        >
+                <div
+                  style={{
+                    padding: spacing.lg,
+                    borderBottom: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.1)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                  }}
+                >
+                  <span style={{ fontWeight: typography.fontWeight.semibold, color: isDarkMode ? '#e2e8f0' : '#1e293b' }}>
+                    Notifications
+                  </span>
+                  {unreadCount > 0 && (
+                    <button
+                      onClick={() => {
+                        onMarkAllAsRead?.();
+                        setShowNotifications(false);
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#22c55e',
+                        cursor: 'pointer',
+                        fontSize: '0.875rem',
+                        fontWeight: '500'
+                      }}
+                    >
+                      Mark all read
+                    </button>
+                  )}
+                </div>
+                {notifications && notifications.length > 0 ? (
+                  notifications.map((notification) => (
+                    <div
+                      key={notification.id}
+                      onClick={() => {
+                        onMarkAsRead?.(notification.id);
+                        setShowNotifications(false);
+                      }}
+                      style={{
+                        padding: '1rem',
+                        borderBottom: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.1)',
+                        cursor: 'pointer',
+                        backgroundColor: notification.read ? 'transparent' : (isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)'),
+                        transition: 'background 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.15)' : 'rgba(34, 197, 94, 0.1)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.backgroundColor = notification.read ? 'transparent' : (isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)');
+                      }}
+                    >
+                      <div style={{ fontSize: '0.875rem', color: isDarkMode ? '#e2e8f0' : '#1e293b', marginBottom: '0.25rem' }}>
+                        {notification.message}
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: isDarkMode ? '#94a3b8' : '#64748b' }}>
+                        {formatDate?.(notification.createdAt) || new Date(notification.createdAt).toLocaleDateString()}
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div style={{ padding: '2rem', textAlign: 'center', color: isDarkMode ? '#94a3b8' : '#64748b' }}>
+                    No notifications
+                  </div>
+                )}
+          </div>
+        )}
+
+      {/* Mobile Menu */}
+      {isMobile && isMobileMenuOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            top: '72px',
+            left: 0,
+            right: 0,
+            backgroundColor: isDarkMode ? '#0f172a' : '#ffffff',
+            borderBottom: `1px solid ${isDarkMode ? '#1e293b' : '#e2e8f0'}`,
+            padding: '1rem 2rem',
+            zIndex: 999,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.5rem'
+          }}
+        >
+          <button
+            onClick={() => {
+              onGoHome?.();
+              setIsMobileMenuOpen(false);
+            }}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: isDarkMode ? '#f1f5f9' : '#1e293b',
+              cursor: 'pointer',
+              fontSize: '1rem',
+              fontWeight: '600',
+              padding: '0.75rem 1rem',
+              borderRadius: '0.5rem',
+              textAlign: 'left'
+            }}
+          >
+            Home
+          </button>
           <button
             onClick={() => {
               setActiveTab('overview');
-              setSelectedWorkerIssue(null);
+              setShowIssueDetail(false);
+              setIsMobileMenuOpen(false);
             }}
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: spacing.md,
-              width: '100%',
-              padding: spacing.md,
-              border: 'none',
-              borderRadius: borderRadius.md,
-              backgroundColor: activeTab === 'overview' ? colors.primary[50] : 'transparent',
-              color: activeTab === 'overview' ? colors.primary[600] : colors.neutral[700],
+              background: activeTab === 'overview' && !showIssueDetail ? (isDarkMode ? 'rgba(34, 197, 94, 0.2)' : 'rgba(34, 197, 94, 0.15)') : 'none',
+              border: activeTab === 'overview' && !showIssueDetail ? `1px solid ${isDarkMode ? '#22c55e' : '#22c55e'}` : 'none',
+              color: activeTab === 'overview' && !showIssueDetail ? '#22c55e' : (isDarkMode ? '#f1f5f9' : '#1e293b'),
               cursor: 'pointer',
-              marginBottom: spacing.sm,
-              fontSize: typography.fontSize.base,
-              fontWeight: activeTab === 'overview' ? typography.fontWeight.semibold : typography.fontWeight.normal,
+              fontSize: '1rem',
+              fontWeight: '600',
+              padding: '0.75rem 1rem',
+              borderRadius: '0.5rem',
+              textAlign: 'left'
             }}
           >
-            <Home size={20} />
-            Task Queue
+            Dashboard
           </button>
-        </nav>
-
-        <div style={{ borderTop: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`, paddingTop: spacing.lg }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: spacing.md,
-              marginBottom: spacing.lg,
-            }}
-          >
-            <ThemeToggle isDarkMode={isDarkMode} onToggle={onThemeToggle} />
-            <NotificationBell
-              notifications={notifications}
-              unreadCount={unreadCount}
-              onNotificationClick={onNotificationClick}
-              onMarkAsRead={onMarkAsRead}
-              onMarkAllAsRead={onMarkAllAsRead}
-              onClearAll={onClearAll}
-              isDarkMode={isDarkMode}
-            />
-            <div style={{ flex: 1 }}>
-              <div
-                style={{
-                  fontSize: typography.fontSize.sm,
-                  fontWeight: typography.fontWeight.medium,
-                  color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
-                }}
-              >
-                {user.fullName || user.email}
-              </div>
-              <div
-                style={{
-                  fontSize: typography.fontSize.xs,
-                  color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                }}
-              >
-                {user.role}
-              </div>
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginTop: '0.5rem' }}>
+            <button
+              onClick={() => setShowNotifications(!showNotifications)}
+              style={{
+                position: 'relative',
+                padding: '0.5rem',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer'
+              }}
+            >
+              <Bell size={20} color={isDarkMode ? '#f1f5f9' : '#1e293b'} />
+              {unreadCount > 0 && (
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: '-2px',
+                    right: '-2px',
+                    background: '#dc2626',
+                    color: 'white',
+                    fontSize: '12px',
+                    fontWeight: 'bold',
+                    minWidth: '18px',
+                    height: '18px',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '0 4px'
+                  }}
+                >
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => onThemeToggle?.()}
+              style={{
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: '1.5rem',
+                padding: '0.5rem'
+              }}
+            >
+              {isDarkMode ? '☀️' : '🌙'}
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab('profile');
+                setIsMobileMenuOpen(false);
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                padding: '0.5rem 1rem',
+                background: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(34, 197, 94, 0.1)',
+                border: 'none',
+                borderRadius: '0.5rem',
+                cursor: 'pointer'
+              }}
+            >
+              <User size={20} color={isDarkMode ? '#e2e8f0' : '#1e293b'} />
+              <span style={{ fontSize: '0.875rem', fontWeight: '600', color: isDarkMode ? '#e2e8f0' : '#1e293b' }}>
+                {user?.fullName || user?.name || 'Profile'}
+              </span>
+            </button>
           </div>
-          <Button variant="ghost" fullWidth onClick={onLogout}>
-            <LogOut size={18} />
-            Logout
-          </Button>
         </div>
-      </aside>
+      )}
 
       {/* Main Content */}
       <main
         style={{
-          marginLeft: isMobile ? '0' : '280px',
           padding: isMobile ? `${spacing.lg} ${spacing.md} ${spacing.md}` : spacing.xl,
-          paddingTop: isMobile ? '60px' : spacing.xl,
+          paddingTop: isMobile ? '80px' : spacing.xl,
           backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[50],
           minHeight: '100vh',
         }}
@@ -1509,7 +2053,9 @@ const WorkerDashboard = ({
           </div>
         )}
 
-        {selectedWorkerIssue ? renderTaskDetails() : renderOverview()}
+        {activeTab === 'profile' ? renderProfile() : 
+         showIssueDetail ? renderTaskDetails() : 
+         renderOverview()}
       </main>
     </div>
   );

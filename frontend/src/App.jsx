@@ -2714,6 +2714,7 @@ function App() {
         getSLABadge={getSLABadge}
         getRemainingTime={getRemainingTime}
         issueTimeline={issueTimeline}
+        onGoHome={handleGoHome}
       />
     );
   }
