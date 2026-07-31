@@ -429,6 +429,7 @@ function App() {
           setUser(loggedInUser);
           setLoginForm({ email: '', password: '' });
           setActiveTab('overview');
+          setAuthMode(null);
         } else {
           setAuthError(data.message || 'Invalid email or password');
         }
@@ -479,6 +480,7 @@ function App() {
   // Navigate to Landing Page (keep session active)
   const handleGoHome = () => {
     setAuthMode('landing');
+    setActiveTab('overview');
   };
 
   // API Call: Get My Issues
@@ -2057,8 +2059,496 @@ function App() {
     );
   }
 
-  // 2. RENDER DASHBOARD LAYOUT (Logged In)
-  if (user.role === 'CITIZEN') {
+  // 1. RENDER LANDING PAGE
+  if (authMode === 'landing') {
+    return (
+      <div style={{ padding: '0' }}>
+        <LandingPage 
+          onSetAuthMode={setAuthMode} 
+          user={user}
+          onGoToDashboard={() => {
+            // When user is logged in and clicks Dashboard, go to dashboard (set authMode to null)
+            // When user is not logged in and clicks Dashboard, go to login
+            if (user) {
+              setAuthMode(null);
+            } else {
+              setAuthMode('login');
+            }
+          }}
+          onLogout={handleLogout}
+        />
+      </div>
+    );
+  }
+
+  // 2. RENDER AUTH PAGES (Login/Register)
+  if (authMode === 'login' || authMode === 'register') {
+    return (
+      <div style={{ padding: '0' }}>
+        <div style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: 'linear-gradient(135deg, #f0fdf4 0%, #dbeafe 50%, #f0fdf4 100%)',
+          padding: '2rem'
+        }}>
+          <div style={{
+            width: '100%',
+            maxWidth: '480px',
+            padding: '3rem',
+            background: 'white',
+            borderRadius: '1.5rem',
+            boxShadow: '0 20px 60px rgba(0, 0, 0, 0.1)',
+            position: 'relative',
+            overflow: 'hidden'
+          }}>
+            {/* Decorative Header */}
+            <div style={{
+              textAlign: 'center',
+              marginBottom: '2rem'
+            }}>
+              <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>🏛️</div>
+              <h1 style={{
+                fontSize: '1.75rem',
+                fontWeight: '800',
+                background: 'linear-gradient(135deg, #22c55e 0%, #3b82f6 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                marginBottom: '0.5rem'
+              }}>
+                CivicPulse
+              </h1>
+              <p style={{ color: '#64748b', fontSize: '0.95rem' }}>
+                {authMode === 'login' ? 'Welcome back!' : 'Create your account'}
+              </p>
+            </div>
+
+            {/* Error/Success Messages */}
+            {authError && (
+              <div style={{
+                padding: '1rem',
+                backgroundColor: '#fee2e2',
+                border: '1px solid #fecaca',
+                borderRadius: '0.75rem',
+                color: '#dc2626',
+                marginBottom: '1.5rem',
+                fontSize: '0.9rem'
+              }}>
+                {authError}
+              </div>
+            )}
+            {authSuccess && (
+              <div style={{
+                padding: '1rem',
+                backgroundColor: '#dcfce7',
+                border: '1px solid #bbf7d0',
+                borderRadius: '0.75rem',
+                color: '#16a34a',
+                marginBottom: '1.5rem',
+                fontSize: '0.9rem'
+              }}>
+                {authSuccess}
+              </div>
+            )}
+
+            {/* Login Form */}
+            {authMode === 'login' ? (
+              <form onSubmit={handleLoginSubmit} style={{ position: 'relative', zIndex: 1 }}>
+                <div style={{ marginBottom: '1rem' }}>
+                  <label style={{
+                    display: 'block',
+                    fontWeight: '600',
+                    fontSize: '0.9rem',
+                    color: '#1e293b',
+                    marginBottom: '0.5rem'
+                  }}>
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    value={loginForm.email}
+                    onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
+                    required
+                    placeholder="Enter your email"
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem 1rem',
+                      borderRadius: '0.75rem',
+                      border: '1px solid #e2e8f0',
+                      fontSize: '0.95rem',
+                      color: '#1e293b',
+                      backgroundColor: 'white',
+                      boxSizing: 'border-box',
+                      outline: 'none',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                    onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                  />
+                </div>
+                <div style={{ marginBottom: '1.5rem' }}>
+                  <label style={{
+                    display: 'block',
+                    fontWeight: '600',
+                    fontSize: '0.9rem',
+                    color: '#1e293b',
+                    marginBottom: '0.5rem'
+                  }}>
+                    Password
+                  </label>
+                  <input
+                    type="password"
+                    value={loginForm.password}
+                    onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                    required
+                    placeholder="Enter your password"
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem 1rem',
+                      borderRadius: '0.75rem',
+                      border: '1px solid #e2e8f0',
+                      fontSize: '0.95rem',
+                      color: '#1e293b',
+                      backgroundColor: 'white',
+                      boxSizing: 'border-box',
+                      outline: 'none',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                    onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  style={{
+                    width: '100%',
+                    padding: '1rem',
+                    background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '0.75rem',
+                    fontSize: '1rem',
+                    fontWeight: '700',
+                    cursor: isLoading ? 'not-allowed' : 'pointer',
+                    opacity: isLoading ? 0.6 : 1,
+                    transition: 'all 0.3s ease',
+                    boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)'
+                  }}
+                  onMouseEnter={(e) => !isLoading && (e.target.style.transform = 'translateY(-2px)', e.target.style.boxShadow = '0 6px 20px rgba(34, 197, 94, 0.4)')}
+                  onMouseLeave={(e) => !isLoading && (e.target.style.transform = 'translateY(0)', e.target.style.boxShadow = '0 4px 15px rgba(34, 197, 94, 0.3)')}
+                >
+                  {isLoading ? 'Signing in...' : 'Login'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleRegisterSubmit} style={{ position: 'relative', zIndex: 1 }}>
+                <div style={{ marginBottom: '1rem' }}>
+                  <label style={{
+                    display: 'block',
+                    fontWeight: '600',
+                    fontSize: '0.9rem',
+                    color: '#1e293b',
+                    marginBottom: '0.5rem'
+                  }}>
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    value={registerForm.fullName}
+                    onChange={(e) => setRegisterForm({ ...registerForm, fullName: e.target.value })}
+                    required
+                    placeholder="Enter your full name"
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem 1rem',
+                      borderRadius: '0.75rem',
+                      border: '1px solid #e2e8f0',
+                      fontSize: '0.95rem',
+                      color: '#1e293b',
+                      backgroundColor: 'white',
+                      boxSizing: 'border-box',
+                      outline: 'none',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                    onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                  />
+                </div>
+                <div style={{ marginBottom: '1rem' }}>
+                  <label style={{
+                    display: 'block',
+                    fontWeight: '600',
+                    fontSize: '0.9rem',
+                    color: '#1e293b',
+                    marginBottom: '0.5rem'
+                  }}>
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    value={registerForm.email}
+                    onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
+                    required
+                    placeholder="Enter your email"
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem 1rem',
+                      borderRadius: '0.75rem',
+                      border: '1px solid #e2e8f0',
+                      fontSize: '0.95rem',
+                      color: '#1e293b',
+                      backgroundColor: 'white',
+                      boxSizing: 'border-box',
+                      outline: 'none',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                    onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                  />
+                </div>
+                <div style={{ marginBottom: '1rem' }}>
+                  <label style={{
+                    display: 'block',
+                    fontWeight: '600',
+                    fontSize: '0.9rem',
+                    color: '#1e293b',
+                    marginBottom: '0.5rem'
+                  }}>
+                    Phone Number
+                  </label>
+                  <input
+                    type="tel"
+                    value={registerForm.phone}
+                    onChange={(e) => setRegisterForm({ ...registerForm, phone: e.target.value })}
+                    required
+                    placeholder="Enter your phone number"
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem 1rem',
+                      borderRadius: '0.75rem',
+                      border: '1px solid #e2e8f0',
+                      fontSize: '0.95rem',
+                      color: '#1e293b',
+                      backgroundColor: 'white',
+                      boxSizing: 'border-box',
+                      outline: 'none',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                    onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                  />
+                </div>
+                <div style={{ marginBottom: '1rem' }}>
+                  <label style={{
+                    display: 'block',
+                    fontWeight: '600',
+                    fontSize: '0.9rem',
+                    color: '#1e293b',
+                    marginBottom: '0.5rem'
+                  }}>
+                    District
+                  </label>
+                  <select
+                    value={registerForm.district}
+                    onChange={(e) => setRegisterForm({ ...registerForm, district: e.target.value, area: '' })}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem 1rem',
+                      borderRadius: '0.75rem',
+                      border: '1px solid #e2e8f0',
+                      fontSize: '0.95rem',
+                      color: '#1e293b',
+                      backgroundColor: 'white',
+                      boxSizing: 'border-box',
+                      outline: 'none',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                    onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                  >
+                    <option value="">Select District</option>
+                    {Object.keys(districtAreaMap).map(district => (
+                      <option key={district} value={district}>{district}</option>
+                    ))}
+                  </select>
+                </div>
+                <div style={{ marginBottom: '1rem' }}>
+                  <label style={{
+                    display: 'block',
+                    fontWeight: '600',
+                    fontSize: '0.9rem',
+                    color: '#1e293b',
+                    marginBottom: '0.5rem'
+                  }}>
+                    Area
+                  </label>
+                  <select
+                    value={registerForm.area}
+                    onChange={(e) => setRegisterForm({ ...registerForm, area: e.target.value })}
+                    required
+                    disabled={!registerForm.district}
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem 1rem',
+                      borderRadius: '0.75rem',
+                      border: '1px solid #e2e8f0',
+                      fontSize: '0.95rem',
+                      color: '#1e293b',
+                      backgroundColor: 'white',
+                      boxSizing: 'border-box',
+                      outline: 'none',
+                      transition: 'all 0.2s ease',
+                      opacity: !registerForm.district ? 0.6 : 1
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                    onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                  >
+                    <option value="">Select Area</option>
+                    {registerForm.district && districtAreaMap[registerForm.district]?.map(area => (
+                      <option key={area} value={area}>{area}</option>
+                    ))}
+                  </select>
+                </div>
+                <div style={{ marginBottom: '1rem' }}>
+                  <label style={{
+                    display: 'block',
+                    fontWeight: '600',
+                    fontSize: '0.9rem',
+                    color: '#1e293b',
+                    marginBottom: '0.5rem'
+                  }}>
+                    Password
+                  </label>
+                  <input
+                    type="password"
+                    value={registerForm.password}
+                    onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
+                    required
+                    placeholder="Create a password"
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem 1rem',
+                      borderRadius: '0.75rem',
+                      border: '1px solid #e2e8f0',
+                      fontSize: '0.95rem',
+                      color: '#1e293b',
+                      backgroundColor: 'white',
+                      boxSizing: 'border-box',
+                      outline: 'none',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#22c55e'}
+                    onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                  />
+                </div>
+                <div style={{ marginBottom: '1.5rem' }}>
+                  <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', fontSize: '0.875rem', color: '#64748b', cursor: 'pointer' }}>
+                    <input type="checkbox" required style={{ cursor: 'pointer', marginTop: '0.25rem' }} />
+                    <span>I agree to the Terms & Conditions and Privacy Policy</span>
+                  </label>
+                </div>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  style={{
+                    width: '100%',
+                    padding: '1rem',
+                    background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '0.75rem',
+                    fontSize: '1rem',
+                    fontWeight: '700',
+                    cursor: isLoading ? 'not-allowed' : 'pointer',
+                    opacity: isLoading ? 0.6 : 1,
+                    transition: 'all 0.3s ease',
+                    boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)'
+                  }}
+                  onMouseEnter={(e) => !isLoading && (e.target.style.transform = 'translateY(-2px)', e.target.style.boxShadow = '0 6px 20px rgba(34, 197, 94, 0.4)')}
+                  onMouseLeave={(e) => !isLoading && (e.target.style.transform = 'translateY(0)', e.target.style.boxShadow = '0 4px 15px rgba(34, 197, 94, 0.3)')}
+                >
+                  {isLoading ? 'Creating account...' : 'Create Account'}
+                </button>
+              </form>
+            )}
+
+            <div style={{ marginTop: '1.5rem', textAlign: 'center', position: 'relative', zIndex: 1 }}>
+              <button
+                onClick={() => {
+                  setAuthMode(authMode === 'login' ? 'register' : 'login');
+                  setAuthError('');
+                  setAuthSuccess('');
+                }}
+                style={{
+                  backgroundColor: 'transparent',
+                  border: 'none',
+                  color: '#22c55e',
+                  fontSize: '0.95rem',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => e.target.style.textDecoration = 'underline'}
+                onMouseLeave={(e) => e.target.style.textDecoration = 'none'}
+              >
+                {authMode === 'login' ? "Don't have an account? Sign Up" : 'Already have an account? Login'}
+              </button>
+              <button
+                onClick={() => setAuthMode(null)}
+                style={{
+                  display: 'block',
+                  marginTop: '1rem',
+                  backgroundColor: 'transparent',
+                  border: 'none',
+                  color: '#64748b',
+                  fontSize: '0.9rem',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => e.target.style.color = '#1e293b'}
+                onMouseLeave={(e) => e.target.style.color = '#64748b'}
+              >
+                ← Back to Home
+              </button>
+            </div>
+
+            {/* Floating Background Elements */}
+            <div style={{ 
+              position: 'absolute',
+              top: '15%',
+              right: '10%',
+              fontSize: '5rem',
+              opacity: 0.05,
+              animation: 'float 7s ease-in-out infinite'
+            }}>🏛️</div>
+            <div style={{ 
+              position: 'absolute',
+              bottom: '20%',
+              left: '15%',
+              fontSize: '4rem',
+              opacity: 0.05,
+              animation: 'float 6s ease-in-out infinite 1.5s'
+            }}>🌆</div>
+          </div>
+
+          {/* CSS Animations */}
+          <style>{`
+            @keyframes float {
+              0%, 100% { transform: translateY(0px) rotate(0deg); }
+              50% { transform: translateY(-20px) rotate(5deg); }
+            }
+          `}</style>
+        </div>
+      </div>
+    );
+  }
+
+  // 3. RENDER DASHBOARD LAYOUT (Logged In)
+  if (authMode === null && user.role === 'CITIZEN') {
     return (
       <CitizenDashboard
         user={user}
@@ -2097,7 +2587,7 @@ function App() {
     );
   }
 
-  if (user.role === 'AUTHORITY') {
+  if (authMode === null && user.role === 'AUTHORITY') {
     return (
       <AuthorityDashboard
         user={user}
@@ -2148,7 +2638,7 @@ function App() {
     );
   }
 
-  if (user.role === 'OFFICER') {
+  if (authMode === null && user.role === 'OFFICER') {
     return (
       <OfficerDashboard
         user={user}
@@ -2184,11 +2674,12 @@ function App() {
         getRemainingTime={getRemainingTime}
         issueTimeline={issueTimeline}
         fetchWorkersWithDetails={fetchWorkersWithDetails}
+        onGoHome={handleGoHome}
       />
     );
   }
 
-  if (user.role === 'WORKER') {
+  if (authMode === null && user.role === 'WORKER') {
     return (
       <WorkerDashboard
         user={user}

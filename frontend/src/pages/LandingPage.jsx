@@ -439,7 +439,7 @@ const LandingPage = ({ onSetAuthMode, user, onGoToDashboard, onLogout }) => {
               <span style={{ position: 'relative', zIndex: 1 }}>📝 Report an Issue</span>
             </button>
             <button 
-              onClick={() => onSetAuthMode('login')} 
+              onClick={() => user ? onGoToDashboard?.() : onSetAuthMode('login')} 
               style={{ 
                 padding: '1.25rem 2.5rem', 
                 backgroundColor: 'transparent', 
