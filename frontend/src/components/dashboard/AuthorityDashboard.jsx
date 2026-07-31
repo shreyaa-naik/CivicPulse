@@ -3,7 +3,8 @@ import { motion } from 'framer-motion';
 import { 
   Home, Users, UserCheck, UserPlus, LogOut, MapPin, Calendar, 
   Clock, TrendingUp, CheckCircle, AlertCircle, 
-  Star, ArrowRight, Search, Filter, Shield, FileText, Menu, X
+  Star, ArrowRight, Search, Filter, Shield, FileText, Menu, X,
+  Bell, Sun, Moon, User
 } from 'lucide-react';
 import { colors, spacing, borderRadius, shadows, typography, transitions, zIndex } from '../../styles/designSystem';
 import { useResponsive } from '../../hooks/useResponsive';
@@ -47,6 +48,7 @@ const AuthorityDashboard = ({
   dashboardStats,
   isLoadingDashboardStats,
   onLogout,
+  onGoHome,
   isDarkMode,
   onThemeToggle,
   notifications,
@@ -66,6 +68,9 @@ const AuthorityDashboard = ({
   const { isMobile } = useResponsive();
   const [selectedOfficerId, setSelectedOfficerId] = useState('');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showIssueDetail, setShowIssueDetail] = useState(false);
+  const [localFilterStatus, setLocalFilterStatus] = useState(filterStatus || 'ALL');
   
   // Officer creation state
   const [showCreateOfficer, setShowCreateOfficer] = useState(false);
@@ -147,19 +152,43 @@ const AuthorityDashboard = ({
   };
 
   const filteredIssues = authorityIssues.filter((issue) => {
-    if (filterStatus === 'UNASSIGNED' && issue.assignedOfficer != null) return false;
-    if (filterStatus === 'ASSIGNED' && issue.assignedOfficer == null) return false;
-    if (filterStatus === 'COMPLETED' && issue.status !== 'COMPLETED' && issue.status !== 'VERIFIED') return false;
-    if (filterStatus === 'IN_PROGRESS' && issue.status !== 'ASSIGNED' && issue.status !== 'IN_PROGRESS') return false;
+    console.log('=== FILTER DEBUG ===');
+    console.log('Issue:', issue.title);
+    console.log('localFilterStatus:', localFilterStatus);
+    console.log('assignedOfficer:', issue.assignedOfficer, 'type:', typeof issue.assignedOfficer);
+    console.log('status:', issue.status);
+    
+    // Filter by status
+    let matchesStatus = true;
+    if (localFilterStatus === 'UNASSIGNED') {
+      matchesStatus = issue.assignedOfficer == null || issue.assignedOfficer === '' || issue.assignedOfficer === 0;
+    } else if (localFilterStatus === 'ASSIGNED') {
+      matchesStatus = issue.assignedOfficer != null && issue.assignedOfficer !== '' && issue.assignedOfficer !== 0;
+    } else if (localFilterStatus === 'COMPLETED') {
+      matchesStatus = issue.status === 'COMPLETED' || issue.status === 'VERIFIED';
+    } else if (localFilterStatus === 'IN_PROGRESS') {
+      matchesStatus = issue.status === 'ASSIGNED' || issue.status === 'IN_PROGRESS';
+    }
+    // When localFilterStatus is 'ALL', matchesStatus remains true
 
+    console.log('matchesStatus:', matchesStatus);
+
+    // Filter by search term
     const matchesSearch =
       (issue.title && issue.title.toLowerCase().includes(searchTerm.toLowerCase())) ||
       (issue.description && issue.description.toLowerCase().includes(searchTerm.toLowerCase()));
 
+    // Filter by category
     const matchesCategory = filterCategory === 'ALL' || issue.category === filterCategory;
+
+    // Filter by priority
     const matchesPriority = filterPriority === 'ALL' || issue.priority === filterPriority;
 
-    return matchesSearch && matchesCategory && matchesPriority;
+    const result = matchesStatus && matchesSearch && matchesCategory && matchesPriority;
+    console.log('matchesSearch:', matchesSearch, 'matchesCategory:', matchesCategory, 'matchesPriority:', matchesPriority);
+    console.log('Final result:', result);
+    console.log('==================');
+    return result;
   });
 
   const issueColumns = [
@@ -756,7 +785,18 @@ const AuthorityDashboard = ({
     </motion.div>
   );
 
-  const renderAssignView = () => (
+  const renderAssignView = () => {
+    console.log('=== renderAssignView called ===');
+    console.log('authorityIssues:', authorityIssues);
+    console.log('filteredIssues:', filteredIssues);
+    console.log('selectedAssignIssue:', selectedAssignIssue);
+    if (authorityIssues.length > 0) {
+      console.log('First issue object:', authorityIssues[0]);
+      console.log('First issue keys:', Object.keys(authorityIssues[0]));
+    }
+    console.log('=============================');
+
+    return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -792,453 +832,257 @@ const AuthorityDashboard = ({
             Review and assign officers to civic issues
           </p>
         </div>
-        <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            style={{
-              padding: '8px 12px',
-              border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
-              borderRadius: borderRadius.md,
-              backgroundColor: isDarkMode ? colors.neutral[800] : 'white',
-              color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
-              fontSize: typography.fontSize.sm,
-            }}
-          >
-            <option value="ALL">All Issues</option>
-            <option value="UNASSIGNED">Unassigned</option>
-            <option value="ASSIGNED">Assigned</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="COMPLETED">Completed</option>
-          </select>
-          <select
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            style={{
-              padding: '8px 12px',
-              border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
-              borderRadius: borderRadius.md,
-              backgroundColor: isDarkMode ? colors.neutral[800] : 'white',
-              color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
-              fontSize: typography.fontSize.sm,
-            }}
-          >
-            <option value="ALL">All Categories</option>
-            <option value="INFRASTRUCTURE">Infrastructure</option>
-            <option value="SANITATION">Sanitation</option>
-            <option value="PUBLIC_SAFETY">Public Safety</option>
-            <option value="ENVIRONMENT">Environment</option>
-            <option value="OTHER">Other</option>
-          </select>
-          <select
-            value={filterPriority}
-            onChange={(e) => setFilterPriority(e.target.value)}
-            style={{
-              padding: '8px 12px',
-              border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
-              borderRadius: borderRadius.md,
-              backgroundColor: isDarkMode ? colors.neutral[800] : 'white',
-              color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
-              fontSize: typography.fontSize.sm,
-            }}
-          >
-            <option value="ALL">All Priorities</option>
-            <option value="LOW">Low</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="HIGH">High</option>
-            <option value="URGENT">Urgent</option>
-          </select>
-        </div>
+        <select
+          value={localFilterStatus}
+          onChange={(e) => {
+            console.log('Filter changed to:', e.target.value);
+            setLocalFilterStatus(e.target.value);
+          }}
+          style={{
+            padding: '8px 12px',
+            border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
+            borderRadius: borderRadius.md,
+            backgroundColor: isDarkMode ? colors.neutral[800] : 'white',
+            color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+            fontSize: typography.fontSize.sm,
+          }}
+        >
+          <option value="ALL">All Issues</option>
+          <option value="UNASSIGNED">Unassigned</option>
+          <option value="ASSIGNED">Assigned</option>
+          <option value="IN_PROGRESS">In Progress</option>
+          <option value="COMPLETED">Completed</option>
+        </select>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 400px', gap: spacing.xl }}>
         {/* Issues List */}
-        <div>
-          {isLoadingIssues ? (
-            <Card isDarkMode={isDarkMode}>
-              <div style={{ textAlign: 'center', padding: spacing['3xl'] }}>
-                <div style={{ color: isDarkMode ? colors.neutral[500] : colors.neutral[500] }}>Loading issues...</div>
-              </div>
-            </Card>
-          ) : filteredIssues.length === 0 ? (
-            <EmptyState
-              icon="inbox"
-              title="No issues found"
-              description={searchTerm || filterCategory !== 'ALL' || filterPriority !== 'ALL' || filterStatus !== 'UNASSIGNED'
-                ? 'No issues match your search criteria.'
-                : 'No civic issues have been reported yet.'}
-            />
-          ) : (
-            <Table
-              columns={issueColumns}
-              data={filteredIssues}
-              onRowClick={(issue) => setSelectedAssignIssue(issue)}
-              pagination
-              pageSize={10}
-            />
-          )}
-        </div>
+        {!showIssueDetail ? (
+          <div>
+            {isLoadingIssues ? (
+              <Card isDarkMode={isDarkMode}>
+                <div style={{ textAlign: 'center', padding: spacing['3xl'] }}>
+                  <div style={{ color: isDarkMode ? colors.neutral[500] : colors.neutral[500] }}>Loading issues...</div>
+                </div>
+              </Card>
+            ) : filteredIssues.length === 0 ? (
+              <EmptyState
+                icon="inbox"
+                title="No issues found"
+                description={searchTerm || filterCategory !== 'ALL' || filterPriority !== 'ALL' || filterStatus !== 'ALL'
+                  ? 'No issues match your search criteria.'
+                  : 'No civic issues have been reported yet.'}
+              />
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: spacing.md }}>
+                {filteredIssues.map((issue) => (
+                  <Card
+                    key={issue.id}
+                    isDarkMode={isDarkMode}
+                    onClick={() => {
+                      console.log('Issue clicked:', issue);
+                      setSelectedAssignIssue(issue);
+                      setShowIssueDetail(true);
+                    }}
+                    style={{
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-4px)';
+                      e.currentTarget.style.boxShadow = '0 12px 24px rgba(0, 0, 0, 0.15)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
+                    }}
+                  >
+                    <div style={{ marginBottom: spacing.md }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: spacing.sm }}>
+                        <h3
+                          style={{
+                            fontSize: typography.fontSize.base,
+                            fontWeight: typography.fontWeight.semibold,
+                            color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                            margin: 0,
+                            flex: 1,
+                          }}
+                        >
+                          {issue.title}
+                        </h3>
+                        <PriorityBadge priority={issue.priority} />
+                      </div>
+                      <p
+                        style={{
+                          fontSize: typography.fontSize.sm,
+                          color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+                          margin: 0,
+                          marginBottom: spacing.md,
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {issue.description}
+                      </p>
+                    </div>
 
-        {/* Issue Details Panel */}
-        {selectedAssignIssue && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.xl }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm }}>
+                      <StatusBadge status={issue.status} />
+                      <div style={{ fontSize: typography.fontSize.xs, color: isDarkMode ? colors.neutral[500] : colors.neutral[500] }}>
+                        {formatDate(issue.createdAt)}
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Issue Detail Page */
+          <div style={{ gridColumn: '1 / -1' }}>
+            <button
+              onClick={() => setShowIssueDetail(false)}
+              style={{
+                background: 'transparent',
+                color: '#22c55e',
+                border: 'none',
+                borderRadius: borderRadius.md,
+                fontSize: typography.fontSize.base,
+                fontWeight: typography.fontWeight.semibold,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                marginBottom: spacing.md
+              }}
+              onMouseEnter={(e) => e.target.style.textDecoration = 'underline'}
+              onMouseLeave={(e) => e.target.style.textDecoration = 'none'}
+            >
+              ← Back to List
+            </button>
             <Card isDarkMode={isDarkMode}>
-              <h3
+              <h2
                 style={{
-                  fontSize: typography.fontSize.lg,
-                  fontWeight: typography.fontWeight.semibold,
+                  fontSize: typography.fontSize['2xl'],
+                  fontWeight: typography.fontWeight.bold,
                   color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
                   marginBottom: spacing.lg,
                 }}
               >
-                Issue Details
-              </h3>
-
+                {selectedAssignIssue?.title}
+              </h2>
               <div style={{ marginBottom: spacing.lg }}>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    marginBottom: spacing.xs,
-                  }}
-                >
-                  Title
-                </div>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.base,
-                    fontWeight: typography.fontWeight.medium,
-                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
-                  }}
-                >
-                  {selectedAssignIssue.title}
-                </div>
-              </div>
-
-              <div style={{ marginBottom: spacing.lg }}>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    marginBottom: spacing.xs,
-                  }}
-                >
+                <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
                   Description
                 </div>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                    lineHeight: 1.5,
-                  }}
-                >
-                  {selectedAssignIssue.description}
+                <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                  {selectedAssignIssue?.description}
                 </div>
               </div>
-
-              <div style={{ marginBottom: spacing.lg }}>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    marginBottom: spacing.xs,
-                  }}
-                >
-                  Location
-                </div>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                  }}
-                >
-                  {selectedAssignIssue.location}
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', gap: spacing.md, marginBottom: spacing.lg }}>
-                <div style={{ flex: 1 }}>
-                  <div
-                    style={{
-                      fontSize: typography.fontSize.sm,
-                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                      marginBottom: spacing.xs,
-                    }}
-                  >
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: spacing.md }}>
+                <div>
+                  <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
                     Status
                   </div>
-                  <StatusBadge status={selectedAssignIssue.status} />
+                  <StatusBadge status={selectedAssignIssue?.status} />
                 </div>
-                <div style={{ flex: 1 }}>
-                  <div
-                    style={{
-                      fontSize: typography.fontSize.sm,
-                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                      marginBottom: spacing.xs,
-                    }}
-                  >
+                <div>
+                  <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
                     Priority
                   </div>
-                  <PriorityBadge priority={selectedAssignIssue.priority} />
+                  <PriorityBadge priority={selectedAssignIssue?.priority} />
                 </div>
-              </div>
-
-              <div style={{ display: 'flex', gap: spacing.md, marginBottom: spacing.lg }}>
-                <div style={{ flex: 1 }}>
-                  <div
-                    style={{
-                      fontSize: typography.fontSize.sm,
-                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                      marginBottom: spacing.xs,
-                    }}
-                  >
+                <div>
+                  <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
                     Category
                   </div>
-                  <div
-                    style={{
-                      fontSize: typography.fontSize.sm,
-                      color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                    }}
-                  >
-                    {selectedAssignIssue.category || 'N/A'}
+                  <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                    {selectedAssignIssue?.category}
                   </div>
                 </div>
-                <div style={{ flex: 1 }}>
-                  <div
-                    style={{
-                      fontSize: typography.fontSize.sm,
-                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                      marginBottom: spacing.xs,
-                    }}
-                  >
+                <div>
+                  <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                    Reported Date
+                  </div>
+                  <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                    {formatDate(selectedAssignIssue?.createdAt)}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                    Location
+                  </div>
+                  <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                    {selectedAssignIssue?.location || 'Not specified'}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
                     District
                   </div>
-                  <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                  }}
-                >
-                  {selectedAssignIssue.district || 'N/A'}
+                  <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                    {selectedAssignIssue?.district || 'Not specified'}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                    Area
+                  </div>
+                  <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                    {selectedAssignIssue?.area || 'Not specified'}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                    Reported Date
+                  </div>
+                  <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                    {formatDate(selectedAssignIssue?.createdAt)}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                    Deadline
+                  </div>
+                  <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                    {selectedAssignIssue?.deadline ? formatDate(selectedAssignIssue.deadline) : 'Not set'}
+                  </div>
                 </div>
               </div>
-              <div style={{ flex: 1 }}>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    marginBottom: spacing.xs,
-                  }}
-                >
-                  Area
-                </div>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                  }}
-                >
-                  {selectedAssignIssue.area || 'N/A'}
-                </div>
-              </div>
-            </div>
 
-            <div style={{ display: 'flex', gap: spacing.md, marginBottom: spacing.lg }}>
-              <div style={{ flex: 1 }}>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    marginBottom: spacing.xs,
-                  }}
-                >
-                  Reported Date
+              {selectedAssignIssue?.deadline && (
+                <div style={{ marginTop: spacing.lg }}>
+                  {selectedAssignIssue?.slaStatus === 'COMPLETED' ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: spacing.sm }}>
+                      <span style={{ color: '#22c55e', fontWeight: typography.fontWeight.semibold }}>
+                        ✅ Completed on: {formatDate(selectedAssignIssue?.updatedAt || selectedAssignIssue?.deadline)}
+                      </span>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: spacing.sm }}>
+                      {getSLABadge(selectedAssignIssue.slaStatus)}
+                      <span style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[600] : colors.neutral[600] }}>
+                        {getRemainingTime(selectedAssignIssue.deadline, selectedAssignIssue.slaStatus)}
+                      </span>
+                    </div>
+                  )}
                 </div>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                  }}
-                >
-                  {selectedAssignIssue.createdAt ? formatDate(selectedAssignIssue.createdAt) : 'N/A'}
-                </div>
-              </div>
-              <div style={{ flex: 1 }}>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    marginBottom: spacing.xs,
-                  }}
-                >
-                  Deadline
-                </div>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                  }}
-                >
-                  {selectedAssignIssue.deadline ? formatDate(selectedAssignIssue.deadline) : 'N/A'}
-                </div>
-              </div>
-            </div>
+              )}
+            </Card>
 
-            <div style={{ marginBottom: spacing.lg }}>
-              <div
-                style={{
-                  fontSize: typography.fontSize.sm,
-                  color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                  marginBottom: spacing.xs,
-                }}
-              >
-                SLA Status
-              </div>
-              <div>
-                {getSLABadge(selectedAssignIssue.slaStatus)}
-              </div>
-            </div>
-
-            {selectedAssignIssue.assignedOfficer && (
-              <div style={{ marginBottom: spacing.lg, padding: spacing.md, backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[50], borderRadius: borderRadius.md }}>
-                <div
+            {/* Images Section */}
+            {selectedAssignIssue?.citizenImages && (
+              <Card isDarkMode={isDarkMode}>
+                <h3
                   style={{
-                    fontSize: typography.fontSize.sm,
-                    fontWeight: typography.fontWeight.medium,
-                    color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                    marginBottom: spacing.sm,
-                  }}
-                >
-                  Assigned Officer
-                </div>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
+                    fontSize: typography.fontSize.lg,
+                    fontWeight: typography.fontWeight.semibold,
                     color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                    marginBottom: spacing.lg,
                   }}
                 >
-                  {selectedAssignIssue.officerName || 'N/A'}
-                </div>
-                {selectedAssignIssue.officerEmail && (
-                  <div
-                    style={{
-                      fontSize: typography.fontSize.xs,
-                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    }}
-                  >
-                    {selectedAssignIssue.officerEmail}
-                  </div>
-                )}
-                {selectedAssignIssue.officerPhone && (
-                  <div
-                    style={{
-                      fontSize: typography.fontSize.xs,
-                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    }}
-                  >
-                    {selectedAssignIssue.officerPhone}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {selectedAssignIssue.assignedWorker && (
-              <div style={{ marginBottom: spacing.lg, padding: spacing.md, backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[50], borderRadius: borderRadius.md }}>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    fontWeight: typography.fontWeight.medium,
-                    color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                    marginBottom: spacing.sm,
-                  }}
-                >
-                  Assigned Worker
-                </div>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
-                  }}
-                >
-                  {selectedAssignIssue.workerName || 'N/A'}
-                </div>
-                {selectedAssignIssue.workerEmail && (
-                  <div
-                    style={{
-                      fontSize: typography.fontSize.xs,
-                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    }}
-                  >
-                    {selectedAssignIssue.workerEmail}
-                  </div>
-                )}
-                {selectedAssignIssue.workerPhone && (
-                  <div
-                    style={{
-                      fontSize: typography.fontSize.xs,
-                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    }}
-                  >
-                    {selectedAssignIssue.workerPhone}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {selectedAssignIssue.reportedByName && (
-              <div style={{ marginBottom: spacing.lg, padding: spacing.md, backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[50], borderRadius: borderRadius.md }}>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    fontWeight: typography.fontWeight.medium,
-                    color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                    marginBottom: spacing.sm,
-                  }}
-                >
-                  Reported By
-                </div>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
-                  }}
-                >
-                  {selectedAssignIssue.reportedByName}
-                </div>
-                {selectedAssignIssue.reportedByEmail && (
-                  <div
-                    style={{
-                      fontSize: typography.fontSize.xs,
-                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    }}
-                  >
-                    {selectedAssignIssue.reportedByEmail}
-                  </div>
-                )}
-                {selectedAssignIssue.reportedByPhone && (
-                  <div
-                    style={{
-                      fontSize: typography.fontSize.xs,
-                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    }}
-                  >
-                    {selectedAssignIssue.reportedByPhone}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {selectedAssignIssue.citizenImages && (
-              <div style={{ marginBottom: spacing.lg }}>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    marginBottom: spacing.xs,
-                  }}
-                >
-                  Citizen Images
-                </div>
+                  Issue Images
+                </h3>
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedAssignIssue.citizenImages.split(',').map((img, idx) => {
                     const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
@@ -1246,13 +1090,14 @@ const AuthorityDashboard = ({
                       <img
                         key={idx}
                         src={imgUrl}
-                        alt="Citizen upload"
+                        alt="Issue"
                         style={{
-                          width: '80px',
-                          height: '80px',
+                          width: '120px',
+                          height: '120px',
                           objectFit: 'cover',
-                          borderRadius: borderRadius.sm,
+                          borderRadius: borderRadius.md,
                           cursor: 'pointer',
+                          border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
                         }}
                         onClick={() => window.open(imgUrl, '_blank')}
                         onError={(e) => {
@@ -1262,20 +1107,22 @@ const AuthorityDashboard = ({
                     );
                   })}
                 </div>
-              </div>
+              </Card>
             )}
 
-            {selectedAssignIssue.completionImages && (
-              <div style={{ marginBottom: spacing.lg }}>
-                <div
+            {/* Completion Images */}
+            {selectedAssignIssue?.completionImages && (
+              <Card isDarkMode={isDarkMode}>
+                <h3
                   style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    marginBottom: spacing.xs,
+                    fontSize: typography.fontSize.lg,
+                    fontWeight: typography.fontWeight.semibold,
+                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                    marginBottom: spacing.lg,
                   }}
                 >
                   Completion Images
-                </div>
+                </h3>
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedAssignIssue.completionImages.split(',').map((img, idx) => {
                     const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
@@ -1283,13 +1130,14 @@ const AuthorityDashboard = ({
                       <img
                         key={idx}
                         src={imgUrl}
-                        alt="Completion upload"
+                        alt="Completion"
                         style={{
-                          width: '80px',
-                          height: '80px',
+                          width: '120px',
+                          height: '120px',
                           objectFit: 'cover',
-                          borderRadius: borderRadius.sm,
+                          borderRadius: borderRadius.md,
                           cursor: 'pointer',
+                          border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
                         }}
                         onClick={() => window.open(imgUrl, '_blank')}
                         onError={(e) => {
@@ -1299,432 +1147,450 @@ const AuthorityDashboard = ({
                     );
                   })}
                 </div>
-              </div>
+              </Card>
             )}
 
-            {selectedAssignIssue.completionComment && (
-              <div style={{ marginBottom: spacing.lg }}>
-                <div
+            {/* Completion Comment */}
+            {selectedAssignIssue?.completionComment && (
+              <Card isDarkMode={isDarkMode}>
+                <h3
                   style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    marginBottom: spacing.xs,
+                    fontSize: typography.fontSize.lg,
+                    fontWeight: typography.fontWeight.semibold,
+                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                    marginBottom: spacing.lg,
                   }}
                 >
                   Completion Comment
-                </div>
+                </h3>
                 <div
                   style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
+                    fontSize: typography.fontSize.base,
+                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
                     backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[50],
                     padding: spacing.md,
                     borderRadius: borderRadius.md,
+                    lineHeight: 1.6,
                   }}
                 >
                   {selectedAssignIssue.completionComment}
                 </div>
-              </div>
+              </Card>
             )}
 
-            {selectedAssignIssue.escalationReason && (
-              <div style={{ marginBottom: spacing.lg }}>
-                <div
+            {/* Timeline */}
+            {issueTimeline && issueTimeline.length > 0 && (
+              <Card isDarkMode={isDarkMode}>
+                <h3
                   style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    marginBottom: spacing.xs,
+                    fontSize: typography.fontSize.lg,
+                    fontWeight: typography.fontWeight.semibold,
+                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                    marginBottom: spacing.lg,
                   }}
                 >
-                  Escalation Reason
-                </div>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: colors.danger[700],
-                    backgroundColor: colors.danger[50],
-                    padding: spacing.md,
-                    borderRadius: borderRadius.md,
-                  }}
-                >
-                  {selectedAssignIssue.escalationReason}
-                </div>
-              </div>
+                  Issue Timeline
+                </h3>
+                <Timeline events={issueTimeline} />
+              </Card>
             )}
 
-            {selectedAssignIssue.escalationImages && (
-              <div style={{ marginBottom: spacing.lg }}>
-                <div
+            {/* Citizen Details */}
+            {(selectedAssignIssue?.reportedByName || selectedAssignIssue?.reportedBy) && (
+              <Card isDarkMode={isDarkMode}>
+                <h3
                   style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    marginBottom: spacing.xs,
+                    fontSize: typography.fontSize.lg,
+                    fontWeight: typography.fontWeight.semibold,
+                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                    marginBottom: spacing.lg,
                   }}
                 >
-                  Escalation Images
+                  Citizen Details
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: spacing.md }}>
+                  <div>
+                    <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                      Name
+                    </div>
+                    <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                      {selectedAssignIssue?.reportedByName || 'Not specified'}
+                    </div>
+                  </div>
+                  {selectedAssignIssue?.reportedByEmail && (
+                    <div>
+                      <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                        Email
+                      </div>
+                      <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                        {selectedAssignIssue.reportedByEmail}
+                      </div>
+                    </div>
+                  )}
+                  {selectedAssignIssue?.reportedByPhone && (
+                    <div>
+                      <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                        Phone
+                      </div>
+                      <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                        {selectedAssignIssue.reportedByPhone}
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
-                  {selectedAssignIssue.escalationImages.split(',').map((img, idx) => {
-                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
-                    return (
-                      <img
-                        key={idx}
-                        src={imgUrl}
-                        alt="Escalation upload"
-                        style={{
-                          width: '80px',
-                          height: '80px',
-                          objectFit: 'cover',
-                          borderRadius: borderRadius.sm,
-                          cursor: 'pointer',
-                        }}
-                        onClick={() => window.open(imgUrl, '_blank')}
-                        onError={(e) => {
-                          e.target.style.display = 'none';
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
+              </Card>
             )}
 
-            {selectedAssignIssue.rejectionReason && (
-              <div style={{ marginBottom: spacing.lg }}>
-                <div
+            {/* Assigned Officer Details */}
+            {selectedAssignIssue?.assignedOfficer && (
+              <Card isDarkMode={isDarkMode}>
+                <h3
                   style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    marginBottom: spacing.xs,
+                    fontSize: typography.fontSize.lg,
+                    fontWeight: typography.fontWeight.semibold,
+                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                    marginBottom: spacing.lg,
                   }}
                 >
-                  Rejection Reason
+                  Assigned Officer
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: spacing.md }}>
+                  <div>
+                    <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                      Officer Name
+                    </div>
+                    <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                      {selectedAssignIssue.officerName || selectedAssignIssue.assignedOfficer}
+                    </div>
+                  </div>
+                  {selectedAssignIssue.officerEmail && (
+                    <div>
+                      <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                        Email
+                      </div>
+                      <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                        {selectedAssignIssue.officerEmail}
+                      </div>
+                    </div>
+                  )}
+                  {selectedAssignIssue.officerPhone && (
+                    <div>
+                      <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                        Phone
+                      </div>
+                      <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                    {selectedAssignIssue.officerPhone}
+                  </div>
                 </div>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    color: colors.danger[700],
-                    backgroundColor: colors.danger[50],
-                    padding: spacing.md,
-                    borderRadius: borderRadius.md,
-                  }}
-                >
-                  {selectedAssignIssue.rejectionReason}
+                  )}
                 </div>
-              </div>
+              </Card>
             )}
 
-            {selectedAssignIssue.citizenRating && (
-              <div style={{ marginBottom: spacing.lg }}>
-                <div
+            {/* Worker Details */}
+            {selectedAssignIssue?.assignedWorker && (
+              <Card isDarkMode={isDarkMode}>
+                <h3
                   style={{
-                    fontSize: typography.fontSize.sm,
-                    color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                    marginBottom: spacing.xs,
+                    fontSize: typography.fontSize.lg,
+                    fontWeight: typography.fontWeight.semibold,
+                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                    marginBottom: spacing.lg,
+                  }}
+                >
+                  Assigned Worker
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: spacing.md }}>
+                  <div>
+                    <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                      Worker Name
+                    </div>
+                    <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                      {selectedAssignIssue.workerName || selectedAssignIssue.assignedWorker}
+                    </div>
+                  </div>
+                  {selectedAssignIssue.workerEmail && (
+                    <div>
+                      <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                        Email
+                      </div>
+                      <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                        {selectedAssignIssue.workerEmail}
+                      </div>
+                    </div>
+                  )}
+                  {selectedAssignIssue.workerPhone && (
+                    <div>
+                      <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                        Phone
+                      </div>
+                      <div style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
+                        {selectedAssignIssue.workerPhone}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            )}
+
+            {/* Citizen Rating */}
+            {selectedAssignIssue?.citizenRating && (
+              <Card isDarkMode={isDarkMode}>
+                <h3
+                  style={{
+                    fontSize: typography.fontSize.lg,
+                    fontWeight: typography.fontWeight.semibold,
+                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                    marginBottom: spacing.lg,
                   }}
                 >
                   Citizen Rating
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: spacing.xs }}>
-                  <Rating value={selectedAssignIssue.citizenRating} readonly size={20} />
-                  <span style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[300] : colors.neutral[700] }}>
+                </h3>
+                <div style={{ display: 'flex', alignItems: 'center', gap: spacing.sm }}>
+                  <Rating value={selectedAssignIssue.citizenRating} readonly size={24} />
+                  <span style={{ fontSize: typography.fontSize.base, color: isDarkMode ? colors.neutral[100] : colors.neutral[900] }}>
                     {selectedAssignIssue.citizenRating}/5
                   </span>
                 </div>
                 {selectedAssignIssue.citizenRatingComment && (
                   <div
                     style={{
-                      fontSize: typography.fontSize.sm,
+                      fontSize: typography.fontSize.base,
                       color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                      marginTop: spacing.xs,
+                      marginTop: spacing.sm,
                       fontStyle: 'italic',
+                      backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[50],
+                      padding: spacing.md,
+                      borderRadius: borderRadius.md,
                     }}
                   >
                     "{selectedAssignIssue.citizenRatingComment}"
                   </div>
                 )}
-              </div>
+              </Card>
             )}
+          </div>
+        )}
 
-            {selectedAssignIssue.status === 'REPORTED' && (
-              <div style={{ marginBottom: spacing.xl, paddingBottom: spacing.xl, borderBottom: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}` }}>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    fontWeight: typography.fontWeight.medium,
-                    color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                    marginBottom: spacing.sm,
-                  }}
-                >
-                  Assign Officer
-                </div>
-                <div style={{ marginBottom: spacing.md }}>
-                  <div
-                    style={{
-                      fontSize: typography.fontSize.sm,
-                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                      marginBottom: spacing.xs,
-                    }}
-                  >
-                    Select an Officer
-                  </div>
-                  {filteredOfficers.length === 0 ? (
-                    <div style={{ fontSize: typography.fontSize.sm, color: colors.danger[600], padding: spacing.md }}>
-                      No officers available. Please ensure officers are registered in the system.
-                    </div>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.sm }}>
-                      {filteredOfficers.map((officer) => {
-                        const recommendation = getOfficerRecommendation(officer);
-                        return (
-                          <div
-                            key={officer.id}
-                            onClick={() => setSelectedOfficerId(officer.id)}
-                            style={{
-                              padding: spacing.md,
-                              border: `2px solid ${selectedOfficerId === officer.id ? colors.primary[600] : isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
-                              borderRadius: borderRadius.md,
-                              backgroundColor: selectedOfficerId === officer.id ? (isDarkMode ? colors.neutral[800] : colors.primary[50]) : (isDarkMode ? colors.neutral[800] : 'white'),
-                              cursor: 'pointer',
-                              transition: 'all 0.2s',
-                            }}
-                          >
-                            {recommendation && (
-                              <div
-                                style={{
-                                  fontSize: typography.fontSize.xs,
-                                  fontWeight: typography.fontWeight.bold,
-                                  color: recommendation.color,
-                                  marginBottom: spacing.xs,
-                                }}
-                              >
-                                {recommendation.badge}
-                              </div>
-                            )}
-                            <div
-                              style={{
-                                fontSize: typography.fontSize.base,
-                                fontWeight: typography.fontWeight.semibold,
-                                color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
-                                marginBottom: spacing.xs,
-                              }}
-                            >
-                              {officer.fullName}
-                            </div>
-                            {officer.email && (
-                              <div
-                                style={{
-                                  fontSize: typography.fontSize.xs,
-                                  color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                                  marginBottom: spacing.xs,
-                                }}
-                              >
-                                {officer.email}
-                              </div>
-                            )}
-                            {officer.phone && (
-                              <div
-                                style={{
-                                  fontSize: typography.fontSize.xs,
-                                  color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                                  marginBottom: spacing.xs,
-                                }}
-                              >
-                                {officer.phone}
-                              </div>
-                            )}
-                            <div
-                              style={{
-                                display: 'flex',
-                                gap: spacing.md,
-                                fontSize: typography.fontSize.xs,
-                                color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                              }}
-                            >
-                              <span>📍 {officer.district || 'No district'}</span>
-                              {officer.area && <span>📍 {officer.area}</span>}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-                <Button
-                  fullWidth
-                  onClick={() => onAssignOfficer?.(selectedAssignIssue.issueId, selectedOfficerId)}
-                  disabled={isLoadingAssign || !selectedOfficerId}
-                >
-                  {isLoadingAssign ? 'Assigning...' : 'Assign Officer'}
-                </Button>
-              </div>
-            )}
+      </div>
+    </motion.div>
+  );
+};
 
-            {selectedAssignIssue.status === 'ASSIGNED' && (
-              <div style={{ marginBottom: spacing.xl, paddingBottom: spacing.xl, borderBottom: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}` }}>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    fontWeight: typography.fontWeight.medium,
-                    color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                    marginBottom: spacing.sm,
-                  }}
-                >
-                  Authority Actions
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.sm }}>
-                  <Button
-                    variant="outline"
-                    fullWidth
-                    onClick={() => setAuthorityAction('APPROVE')}
-                  >
-                    <CheckCircle size={16} />
-                    Approve for Worker Assignment
-                  </Button>
-                  <Button
-                    variant="danger"
-                    fullWidth
-                    onClick={() => setAuthorityAction('REJECT')}
-                  >
-                    <AlertCircle size={16} />
-                    Reject Issue
-                  </Button>
-                </div>
-
-                {authorityAction === 'REJECT' && (
-                  <div style={{ marginTop: spacing.md }}>
-                    <label
-                      style={{
-                        display: 'block',
-                        fontSize: typography.fontSize.sm,
-                        fontWeight: typography.fontWeight.medium,
-                        color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                        marginBottom: spacing.xs,
-                      }}
-                    >
-                      Rejection Reason
-                    </label>
-                    <textarea
-                      value={rejectionReason}
-                      onChange={(e) => setRejectionReason(e.target.value)}
-                      placeholder="Please provide a reason for rejection..."
-                      rows={3}
-                      style={{
-                        width: '100%',
-                        padding: '10px 16px',
-                        border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
-                        borderRadius: borderRadius.md,
-                        fontFamily: typography.fontFamily,
-                        fontSize: typography.fontSize.base,
-                        resize: 'vertical',
-                        marginBottom: spacing.md,
-                        backgroundColor: isDarkMode ? colors.neutral[800] : 'white',
-                        color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
-                      }}
-                    />
-                    <Button
-                      variant="danger"
-                      fullWidth
-                      onClick={() => onUpdateAuthorityStatus?.(selectedAssignIssue.issueId, 'REJECTED', rejectionReason)}
-                      disabled={isLoadingAuthorityUpdate || !rejectionReason}
-                    >
-                      {isLoadingAuthorityUpdate ? 'Rejecting...' : 'Confirm Rejection'}
-                    </Button>
-                  </div>
-                )}
-
-                {authorityAction === 'APPROVE' && (
-                  <div style={{ marginTop: spacing.md }}>
-                    <Button
-                      fullWidth
-                      onClick={() => onUpdateAuthorityStatus?.(selectedAssignIssue.issueId, 'IN_PROGRESS', null)}
-                      disabled={isLoadingAuthorityUpdate}
-                    >
-                      {isLoadingAuthorityUpdate ? 'Approving...' : 'Confirm Approval'}
-                    </Button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {selectedAssignIssue.status === 'COMPLETED' && (
-              <div style={{ marginBottom: spacing.xl }}>
-                <div
-                  style={{
-                    fontSize: typography.fontSize.sm,
-                    fontWeight: typography.fontWeight.medium,
-                    color: isDarkMode ? colors.neutral[300] : colors.neutral[700],
-                    marginBottom: spacing.sm,
-                  }}
-                >
-                  Verify Completion
-                </div>
-                <Button
-                  fullWidth
-                  onClick={() => onUpdateAuthorityStatus?.(selectedAssignIssue.issueId, 'VERIFIED', null)}
-                  disabled={isLoadingAuthorityUpdate}
-                >
-                  {isLoadingAuthorityUpdate ? 'Verifying...' : 'Verify & Close Issue'}
-                </Button>
-              </div>
-            )}
-
-            <div style={{ fontSize: typography.fontSize.xs, color: isDarkMode ? colors.neutral[500] : colors.neutral[500] }}>
-              <div>Reported: {formatDate(selectedAssignIssue.createdAt)}</div>
-              <div>Deadline: {selectedAssignIssue.deadline ? formatDate(selectedAssignIssue.deadline) : 'Not set'}</div>
-              {selectedAssignIssue.deadline && selectedAssignIssue.slaStatus !== 'COMPLETED' && (
-                <div style={{ marginTop: spacing.xs }}>
-                  {getSLABadge(selectedAssignIssue.slaStatus)}
-                  <span style={{ marginLeft: spacing.sm }}>
-                    {getRemainingTime(selectedAssignIssue.deadline, selectedAssignIssue.slaStatus)}
-                  </span>
-                </div>
-              )}
+  const renderProfile = () => (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <div
+        style={{
+          padding: spacing.xl,
+          background: isDarkMode ? '#1e293b' : 'rgba(255, 255, 255, 0.8)',
+          backdropFilter: 'blur(20px)',
+          borderRadius: '1.5rem',
+          border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.2)',
+          boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+          maxWidth: '800px',
+          margin: '0 auto'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: spacing.xl, marginBottom: spacing.xl }}>
+          <div
+            style={{
+              width: '100px',
+              height: '100px',
+              borderRadius: borderRadius.full,
+              background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+              color: 'white',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: typography.fontWeight.bold,
+              fontSize: typography.fontSize['3xl'],
+              boxShadow: '0 8px 24px rgba(34, 197, 94, 0.3)'
+            }}
+          >
+            {(user?.fullName || user?.name || user?.email || 'A').charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <h1
+              style={{
+                fontSize: typography.fontSize['2xl'],
+                fontWeight: typography.fontWeight.bold,
+                color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                marginBottom: spacing.xs
+              }}
+            >
+              {user?.fullName || user?.name || user?.email || 'Authority User'}
+            </h1>
+            <div
+              style={{
+                fontSize: typography.fontSize.base,
+                color: isDarkMode ? '#94a3b8' : colors.neutral[600]
+              }}
+            >
+              {user?.role || 'AUTHORITY'}
             </div>
-          </Card>
+          </div>
+        </div>
 
-          {issueTimeline && issueTimeline.length > 0 && (
-            <Card isDarkMode={isDarkMode}>
-              <h3
+        <div style={{ borderTop: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.2)', paddingTop: spacing.xl }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: spacing.lg }}>
+            <div>
+              <div
                 style={{
-                  fontSize: typography.fontSize.lg,
-                  fontWeight: typography.fontWeight.semibold,
-                  color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
-                  marginBottom: spacing.lg,
+                  fontSize: typography.fontSize.sm,
+                  color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                  marginBottom: spacing.xs,
+                  fontWeight: typography.fontWeight.semibold
                 }}
               >
-                Issue Timeline
-              </h3>
-              <Timeline events={issueTimeline} />
-            </Card>
-          )}
+                Full Name
+              </div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.base,
+                  color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                  fontWeight: typography.fontWeight.medium
+                }}
+              >
+               {user?.fullName || user?.name || 'Not provided'}
+              </div>
+            </div>
+            <div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.sm,
+                  color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                  marginBottom: spacing.xs,
+                  fontWeight: typography.fontWeight.semibold
+                }}
+              >
+                Email
+              </div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.base,
+                  color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                  fontWeight: typography.fontWeight.medium
+                }}
+              >
+                {user?.email || 'Not provided'}
+              </div>
+            </div>
+            <div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.sm,
+                  color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                  marginBottom: spacing.xs,
+                  fontWeight: typography.fontWeight.semibold
+                }}
+              >
+                Role
+              </div>
+              <div
+                style={{
+                  fontSize: typography.fontSize.base,
+                  color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                  fontWeight: typography.fontWeight.medium
+                }}
+              >
+                {user?.role || 'AUTHORITY'}
+              </div>
+            </div>
+            {user?.district && (
+              <div>
+                <div
+                  style={{
+                    fontSize: typography.fontSize.sm,
+                    color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                    marginBottom: spacing.xs,
+                    fontWeight: typography.fontWeight.semibold
+                  }}
+                >
+                  District
+                </div>
+                <div
+                  style={{
+                    fontSize: typography.fontSize.base,
+                    color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                    fontWeight: typography.fontWeight.medium
+                  }}
+                >
+                  {user.district}
+                </div>
+              </div>
+            )}
+            {user?.area && (
+              <div>
+                <div
+                  style={{
+                    fontSize: typography.fontSize.sm,
+                    color: isDarkMode ? '#94a3b8' : colors.neutral[600],
+                    marginBottom: spacing.xs,
+                    fontWeight: typography.fontWeight.semibold
+                  }}
+                >
+                  Area
+                </div>
+                <div
+                  style={{
+                    fontSize: typography.fontSize.base,
+                    color: isDarkMode ? '#e2e8f0' : '#1e293b',
+                    fontWeight: typography.fontWeight.medium
+                  }}
+                >
+                  {user.area}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-        )}
+
+        <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.2)' }}>
+          <Button
+            onClick={onLogout}
+            variant="danger"
+            style={{ 
+              width: '100%',
+              padding: '1rem 2rem',
+              fontSize: typography.fontSize.lg,
+              fontWeight: typography.fontWeight.semibold
+            }}
+          >
+            Logout
+          </Button>
+        </div>
       </div>
     </motion.div>
   );
 
   return (
-    <div style={{ fontFamily: typography.fontFamily }}>
-      {/* Mobile Header */}
-      {isMobile && (
-        <div
-          style={{
-            position: 'sticky',
-            top: 0,
-            zIndex: 1000,
-            backgroundColor: isDarkMode ? '#0f172a' : '#ffffff',
-            backdropFilter: 'blur(20px)',
-            borderBottom: `1px solid ${isDarkMode ? '#1e293b' : '#e2e8f0'}`,
-            padding: '1.25rem 2rem',
-            transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-            boxShadow: '0 4px 30px rgba(0, 0, 0, 0.05)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+    <div style={{ 
+      fontFamily: typography.fontFamily,
+      background: isDarkMode ? '#0f172a' : 'linear-gradient(135deg, #f0fdf4 0%, #dbeafe 50%, #f0fdf4 100%)',
+      minHeight: '100vh',
+      transition: 'background 0.3s ease'
+    }}>
+      {/* Top Header */}
+      <div
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 1000,
+          backgroundColor: isDarkMode ? '#0f172a' : '#ffffff',
+          backdropFilter: 'blur(20px)',
+          borderBottom: `1px solid ${isDarkMode ? '#1e293b' : '#e2e8f0'}`,
+          padding: '0.75rem 2rem',
+          transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+          boxShadow: '0 4px 30px rgba(0, 0, 0, 0.05)'
+        }}
+      >
+        <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          {/* Logo */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }} onClick={() => onGoHome?.()}>
             <span style={{ fontSize: '2.5rem', filter: 'drop-shadow(0 2px 8px rgba(34, 197, 94, 0.3))' }}>🏛️</span>
             <span style={{ 
               fontSize: '1.75rem', 
@@ -1736,189 +1602,372 @@ const AuthorityDashboard = ({
               textShadow: '0 2px 10px rgba(34, 197, 94, 0.2)'
             }}>CivicPulse</span>
           </div>
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            style={{
-              backgroundColor: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '0.5rem',
-            }}
-          >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-      )}
-
-      {/* Overlay for mobile menu */}
-      {isMobile && isMobileMenuOpen && (
-        <div
-          onClick={() => setIsMobileMenuOpen(false)}
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            zIndex: zIndex.modalBackdrop,
-          }}
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside
-        style={{
-          position: 'fixed',
-          left: 0,
-          top: 0,
-          bottom: 0,
-          width: '280px',
-          backgroundColor: 'white',
-          borderRight: `1px solid ${colors.neutral[200]}`,
-          padding: spacing.lg,
-          display: 'flex',
-          flexDirection: 'column',
-          transform: isMobile ? (isMobileMenuOpen ? 'translateX(0)' : 'translateX(-100%)') : 'translateX(0)',
-          transition: `transform ${transitions.normal}`,
-          zIndex: isMobile ? zIndex.modal : zIndex.fixed,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: spacing.sm,
-            marginBottom: spacing['2xl'],
-          }}
-        >
-          <span style={{ fontSize: '2.5rem', filter: 'drop-shadow(0 2px 8px rgba(34, 197, 94, 0.3))' }}>🏛️</span>
-          <div>
-            <span style={{ 
-              fontSize: '1.75rem', 
-              fontWeight: '800', 
-              background: 'linear-gradient(135deg, #22c55e 0%, #3b82f6 50%, #8b5cf6 100%)', 
-              WebkitBackgroundClip: 'text', 
-              WebkitTextFillColor: 'transparent',
-              letterSpacing: '-0.02em',
-              textShadow: '0 2px 10px rgba(34, 197, 94, 0.2)'
-            }}>CivicPulse</span>
-            <div
-              style={{
-                fontSize: typography.fontSize.xs,
-                color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-              }}
-            >
-              Authority Portal
+          
+          {/* Navigation and Actions */}
+          {!isMobile && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '2.5rem' }}>
+              <button
+                onClick={() => onGoHome?.()}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: isDarkMode ? '#f1f5f9' : '#1e293b',
+                  cursor: 'pointer',
+                  fontSize: '1rem',
+                  fontWeight: '600',
+                  padding: '0.5rem 1rem',
+                  borderRadius: '0.5rem',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.color = '#22c55e';
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
+                  e.target.style.backgroundColor = 'transparent';
+                }}
+              >
+                Home
+              </button>
+              <button
+                onClick={() => setActiveTab('overview')}
+                style={{
+                  background: activeTab === 'overview' ? (isDarkMode ? 'rgba(34, 197, 94, 0.2)' : 'rgba(34, 197, 94, 0.15)') : 'none',
+                  border: activeTab === 'overview' ? `1px solid ${isDarkMode ? '#22c55e' : '#22c55e'}` : 'none',
+                  color: activeTab === 'overview' ? '#22c55e' : (isDarkMode ? '#f1f5f9' : '#1e293b'),
+                  cursor: 'pointer',
+                  fontSize: '1rem',
+                  fontWeight: '600',
+                  padding: '0.5rem 1rem',
+                  borderRadius: '0.5rem',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  if (activeTab !== 'overview') {
+                    e.target.style.color = '#22c55e';
+                    e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (activeTab !== 'overview') {
+                    e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
+                    e.target.style.backgroundColor = 'transparent';
+                  }
+                }}
+              >
+                Dashboard
+              </button>
+              <button
+                onClick={() => setActiveTab('assign')}
+                style={{
+                  background: activeTab === 'assign' ? (isDarkMode ? 'rgba(34, 197, 94, 0.2)' : 'rgba(34, 197, 94, 0.15)') : 'none',
+                  border: activeTab === 'assign' ? `1px solid ${isDarkMode ? '#22c55e' : '#22c55e'}` : 'none',
+                  color: activeTab === 'assign' ? '#22c55e' : (isDarkMode ? '#f1f5f9' : '#1e293b'),
+                  cursor: 'pointer',
+                  fontSize: '1rem',
+                  fontWeight: '600',
+                  padding: '0.5rem 1rem',
+                  borderRadius: '0.5rem',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  if (activeTab !== 'assign') {
+                    e.target.style.color = '#22c55e';
+                    e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (activeTab !== 'assign') {
+                    e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
+                    e.target.style.backgroundColor = 'transparent';
+                  }
+                }}
+              >
+                Assign Officers
+              </button>
+              
+              {/* Notifications */}
+              <div style={{ position: 'relative' }}>
+                <button
+                  onClick={() => setShowNotifications(!showNotifications)}
+                  style={{
+                    position: 'relative',
+                    padding: '0.5rem',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.target.style.color = '#22c55e';
+                    e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                    e.target.style.borderRadius = '50%';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
+                    e.target.style.backgroundColor = 'transparent';
+                  }}
+                >
+                  <Bell size={20} color={isDarkMode ? '#f1f5f9' : '#1e293b'} />
+                  {unreadCount > 0 && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '-2px',
+                        right: '-2px',
+                        background: '#dc2626',
+                        color: 'white',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        minWidth: '18px',
+                        height: '18px',
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '0 4px'
+                      }}
+                    >
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
+                </button>
+              </div>
+              
+              {/* Theme Toggle */}
+              <button
+                onClick={() => onThemeToggle?.()}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '1.5rem',
+                  padding: '0.5rem',
+                  borderRadius: '50%',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.transform = 'rotate(20deg) scale(1.1)';
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.transform = 'rotate(0deg) scale(1)';
+                  e.target.style.backgroundColor = 'transparent';
+                }}
+              >
+                {isDarkMode ? '☀️' : '🌙'}
+              </button>
+              
+              {/* Profile */}
+              <button
+                onClick={() => setActiveTab('profile')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  padding: '0.5rem 1rem',
+                  background: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(34, 197, 94, 0.1)',
+                  border: 'none',
+                  borderRadius: '0.5rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(34, 197, 94, 0.2)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.backgroundColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(34, 197, 94, 0.1)';
+                }}
+              >
+                <User size={20} color={isDarkMode ? '#e2e8f0' : '#1e293b'} />
+                <span style={{ fontSize: '0.875rem', fontWeight: '600', color: isDarkMode ? '#e2e8f0' : '#1e293b' }}>
+                  {user?.fullName || user?.name || 'Profile'}
+                </span>
+              </button>
             </div>
-          </div>
-        </div>
+          )}
 
-        <nav style={{ flex: 1 }}>
-          <button
-            onClick={() => {
-              setActiveTab('overview');
-              setSelectedAssignIssue(null);
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: spacing.md,
-              width: '100%',
-              padding: spacing.md,
-              border: 'none',
-              borderRadius: borderRadius.md,
-              backgroundColor: activeTab === 'overview' ? colors.primary[50] : 'transparent',
-              color: activeTab === 'overview' ? colors.primary[600] : colors.neutral[700],
-              cursor: 'pointer',
-              marginBottom: spacing.sm,
-              fontSize: typography.fontSize.base,
-              fontWeight: activeTab === 'overview' ? typography.fontWeight.semibold : typography.fontWeight.normal,
-            }}
-          >
-            <Home size={20} />
-            Dashboard Overview
-          </button>
-          <button
-            onClick={() => {
-              setActiveTab('assign');
-              setSelectedAssignIssue(null);
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: spacing.md,
-              width: '100%',
-              padding: spacing.md,
-              border: 'none',
-              borderRadius: borderRadius.md,
-              backgroundColor: activeTab === 'assign' ? colors.primary[50] : 'transparent',
-              color: activeTab === 'assign' ? colors.primary[600] : colors.neutral[700],
-              cursor: 'pointer',
-              marginBottom: spacing.sm,
-              fontSize: typography.fontSize.base,
-              fontWeight: activeTab === 'assign' ? typography.fontWeight.semibold : typography.fontWeight.normal,
-            }}
-          >
-            <UserCheck size={20} />
-            Assign Officers
-          </button>
-        </nav>
-
-        <div style={{ borderTop: `1px solid ${colors.neutral[200]}`, paddingTop: spacing.lg }}>
+        {/* Notification Dropdown */}
+        {showNotifications && (
           <div
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: spacing.md,
-              marginBottom: spacing.lg,
+              position: 'fixed',
+              top: 'calc(0.75rem + 50px)',
+              right: '2rem',
+              width: '320px',
+              maxHeight: '400px',
+              background: isDarkMode ? '#1e293b' : 'white',
+              borderRadius: '0.75rem',
+              boxShadow: '0 10px 40px rgba(0, 0, 0, 0.15)',
+              border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.2)',
+              overflow: 'hidden',
+              zIndex: 1001
             }}
           >
-            <ThemeToggle isDarkMode={isDarkMode} onToggle={onThemeToggle} />
-            <NotificationBell
-              notifications={notifications}
-              unreadCount={unreadCount}
-              onNotificationClick={onNotificationClick}
-              onMarkAsRead={onMarkAsRead}
-              onMarkAllAsRead={onMarkAllAsRead}
-              onClearAll={onClearAll}
-              isDarkMode={isDarkMode}
-            />
-            <div style={{ flex: 1 }}>
-              <div
-                style={{
-                  fontSize: typography.fontSize.sm,
-                  fontWeight: typography.fontWeight.medium,
-                  color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
-                }}
-              >
-                {user.fullName || user.email}
-              </div>
-              <div
-                style={{
-                  fontSize: typography.fontSize.xs,
-                  color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
-                }}
-              >
-                {user.role}
-              </div>
-            </div>
+                <div
+                  style={{
+                    padding: spacing.lg,
+                    borderBottom: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.1)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                  }}
+                >
+                  <span style={{ fontWeight: typography.fontWeight.semibold, color: isDarkMode ? '#e2e8f0' : '#1e293b' }}>
+                    Notifications
+                  </span>
+                  {unreadCount > 0 && (
+                    <button
+                      onClick={() => {
+                        onMarkAllAsRead?.();
+                        setShowNotifications(false);
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#22c55e',
+                        cursor: 'pointer',
+                        fontSize: '0.875rem',
+                        fontWeight: '500'
+                      }}
+                    >
+                      Mark all read
+                    </button>
+                  )}
+                </div>
+                {notifications && notifications.length > 0 ? (
+                  notifications.map((notification) => (
+                    <div
+                      key={notification.id}
+                      onClick={() => {
+                        onMarkAsRead?.(notification.id);
+                        setShowNotifications(false);
+                      }}
+                      style={{
+                        padding: '1rem',
+                        borderBottom: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.1)',
+                        cursor: 'pointer',
+                        backgroundColor: notification.read ? 'transparent' : (isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)'),
+                        transition: 'background 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.15)' : 'rgba(34, 197, 94, 0.1)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.backgroundColor = notification.read ? 'transparent' : (isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)');
+                      }}
+                    >
+                      <div style={{ fontSize: '0.875rem', color: isDarkMode ? '#e2e8f0' : '#1e293b', marginBottom: '0.25rem' }}>
+                        {notification.message}
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: isDarkMode ? '#94a3b8' : '#64748b' }}>
+                        {formatDate?.(notification.createdAt) || new Date(notification.createdAt).toLocaleDateString()}
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div style={{ padding: '2rem', textAlign: 'center', color: isDarkMode ? '#94a3b8' : '#64748b' }}>
+                    No notifications
+                  </div>
+                )}
           </div>
-          <Button variant="ghost" fullWidth onClick={onLogout}>
-            <LogOut size={18} />
-            Logout
-          </Button>
+        )}
+
+          {/* Mobile Menu Toggle */}
+          {isMobile && (
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              style={{
+                backgroundColor: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                padding: '0.5rem',
+              }}
+            >
+              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          )}
         </div>
-      </aside>
+
+        {/* Mobile Menu */}
+        {isMobile && isMobileMenuOpen && (
+          <div
+            style={{
+              position: 'fixed',
+              top: 'calc(0.75rem + 50px)',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: isDarkMode ? '#0f172a' : '#ffffff',
+              zIndex: 999,
+              padding: '2rem',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '1rem'
+            }}
+          >
+            <button
+              onClick={() => {
+                setActiveTab('overview');
+                setIsMobileMenuOpen(false);
+              }}
+              style={{
+                padding: '1rem',
+                background: 'none',
+                border: 'none',
+                color: isDarkMode ? '#f1f5f9' : '#1e293b',
+                cursor: 'pointer',
+                fontSize: '1rem',
+                fontWeight: '600',
+                textAlign: 'left'
+              }}
+            >
+              Dashboard
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab('assign');
+                setIsMobileMenuOpen(false);
+              }}
+              style={{
+                padding: '1rem',
+                background: 'none',
+                border: 'none',
+                color: isDarkMode ? '#f1f5f9' : '#1e293b',
+                cursor: 'pointer',
+                fontSize: '1rem',
+                fontWeight: '600',
+                textAlign: 'left'
+              }}
+            >
+              Assign Officers
+            </button>
+            <button
+              onClick={onLogout}
+              style={{
+                padding: '1rem',
+                background: 'none',
+                border: 'none',
+                color: '#dc2626',
+                cursor: 'pointer',
+                fontSize: '1rem',
+                fontWeight: '600',
+                textAlign: 'left'
+              }}
+            >
+              Logout
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* Main Content */}
       <main
         style={{
-          marginLeft: isMobile ? '0' : '280px',
-          padding: isMobile ? `${spacing.lg} ${spacing.md} ${spacing.md}` : spacing.xl,
-          paddingTop: isMobile ? '60px' : spacing.xl,
-          backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[50],
-          minHeight: '100vh',
+          padding: spacing.xl,
+          maxWidth: '1400px',
+          margin: '0 auto'
         }}
       >
         {actionError && (
@@ -1954,6 +2003,7 @@ const AuthorityDashboard = ({
 
         {activeTab === 'overview' && renderOverview()}
         {activeTab === 'assign' && renderAssignView()}
+        {activeTab === 'profile' && renderProfile()}
       </main>
     </div>
   );

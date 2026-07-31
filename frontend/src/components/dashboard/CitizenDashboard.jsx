@@ -2414,6 +2414,21 @@ const CitizenDashboard = ({
             </div>
           </div>
         </div>
+
+        <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(34, 197, 94, 0.2)' }}>
+          <Button
+            onClick={onLogout}
+            variant="danger"
+            style={{ 
+              width: '100%',
+              padding: '1rem 2rem',
+              fontSize: typography.fontSize.lg,
+              fontWeight: typography.fontWeight.semibold
+            }}
+          >
+            Logout
+          </Button>
+        </div>
       </div>
     </motion.div>
   );
@@ -2484,9 +2499,9 @@ const CitizenDashboard = ({
               <button
                 onClick={() => setActiveTab('overview')}
                 style={{
-                  background: 'none',
-                  border: 'none',
-                  color: isDarkMode ? '#f1f5f9' : '#1e293b',
+                  background: activeTab === 'overview' ? (isDarkMode ? 'rgba(34, 197, 94, 0.2)' : 'rgba(34, 197, 94, 0.15)') : 'none',
+                  border: activeTab === 'overview' ? `1px solid ${isDarkMode ? '#22c55e' : '#22c55e'}` : 'none',
+                  color: activeTab === 'overview' ? '#22c55e' : (isDarkMode ? '#f1f5f9' : '#1e293b'),
                   cursor: 'pointer',
                   fontSize: '1rem',
                   fontWeight: '600',
@@ -2495,12 +2510,16 @@ const CitizenDashboard = ({
                   transition: 'all 0.3s ease'
                 }}
                 onMouseEnter={(e) => {
-                  e.target.style.color = '#22c55e';
-                  e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                  if (activeTab !== 'overview') {
+                    e.target.style.color = '#22c55e';
+                    e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                  }
                 }}
                 onMouseLeave={(e) => {
-                  e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
-                  e.target.style.backgroundColor = 'transparent';
+                  if (activeTab !== 'overview') {
+                    e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
+                    e.target.style.backgroundColor = 'transparent';
+                  }
                 }}
               >
                 Dashboard
@@ -2508,9 +2527,9 @@ const CitizenDashboard = ({
               <button
                 onClick={() => setActiveTab('issues')}
                 style={{
-                  background: 'none',
-                  border: 'none',
-                  color: isDarkMode ? '#f1f5f9' : '#1e293b',
+                  background: activeTab === 'issues' ? (isDarkMode ? 'rgba(34, 197, 94, 0.2)' : 'rgba(34, 197, 94, 0.15)') : 'none',
+                  border: activeTab === 'issues' ? `1px solid ${isDarkMode ? '#22c55e' : '#22c55e'}` : 'none',
+                  color: activeTab === 'issues' ? '#22c55e' : (isDarkMode ? '#f1f5f9' : '#1e293b'),
                   cursor: 'pointer',
                   fontSize: '1rem',
                   fontWeight: '600',
@@ -2519,12 +2538,16 @@ const CitizenDashboard = ({
                   transition: 'all 0.3s ease'
                 }}
                 onMouseEnter={(e) => {
-                  e.target.style.color = '#22c55e';
-                  e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                  if (activeTab !== 'issues') {
+                    e.target.style.color = '#22c55e';
+                    e.target.style.backgroundColor = isDarkMode ? 'rgba(34, 197, 94, 0.1)' : 'rgba(34, 197, 94, 0.05)';
+                  }
                 }}
                 onMouseLeave={(e) => {
-                  e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
-                  e.target.style.backgroundColor = 'transparent';
+                  if (activeTab !== 'issues') {
+                    e.target.style.color = isDarkMode ? '#f1f5f9' : '#1e293b';
+                    e.target.style.backgroundColor = 'transparent';
+                  }
                 }}
               >
                 My Issues

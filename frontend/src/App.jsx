@@ -151,7 +151,7 @@ function App() {
   // Filters for Authority Assignment
   const [filterCategory, setFilterCategory] = useState('ALL');
   const [filterPriority, setFilterPriority] = useState('ALL');
-  const [filterStatus, setFilterStatus] = useState('UNASSIGNED');
+  const [filterStatus, setFilterStatus] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
 
   // Officer Panel State
@@ -217,7 +217,7 @@ function App() {
     setSearchTerm('');
     setFilterCategory('ALL');
     setFilterPriority('ALL');
-    setFilterStatus('UNASSIGNED');
+    setFilterStatus('ALL');
     setOfficerSearchTerm('');
     setOfficerWorkerFilter('ALL');
     setOfficerSelectedWorkerId('');
@@ -2122,12 +2122,13 @@ function App() {
         filterPriority={filterPriority}
         setFilterPriority={setFilterPriority}
         filterStatus={filterStatus}
-        setFilterStatus={setFilterStatus}
+        setFilterStatus={filterStatus}
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
         dashboardStats={dashboardStats}
         isLoadingDashboardStats={isLoadingDashboardStats}
         onLogout={handleLogout}
+        onGoHome={handleGoHome}
         isDarkMode={isDarkMode}
         onThemeToggle={() => setIsDarkMode(!isDarkMode)}
         notifications={notifications}
