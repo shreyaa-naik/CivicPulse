@@ -130,6 +130,11 @@ const AuthorityDashboard = ({
       const district = selectedAssignIssue.district || '';
       const area = selectedAssignIssue.area || '';
       fetchOfficersByArea(district, area);
+      console.log('Authority Dashboard - Selected Issue Object:', selectedAssignIssue);
+      console.log('Authority Dashboard - Issue keys:', Object.keys(selectedAssignIssue));
+      console.log('Authority Dashboard - citizenImages:', selectedAssignIssue.citizenImages);
+      console.log('Authority Dashboard - images:', selectedAssignIssue.images);
+      console.log('Authority Dashboard - completionImages:', selectedAssignIssue.completionImages);
     }
   }, [selectedAssignIssue, fetchOfficersByArea]);
 
@@ -1071,7 +1076,7 @@ const AuthorityDashboard = ({
             </Card>
 
             {/* Images Section */}
-            {selectedAssignIssue?.citizenImages && (
+            {selectedAssignIssue?.citizenImages && selectedAssignIssue.citizenImages !== null && selectedAssignIssue.citizenImages.trim() !== '' && (
               <Card isDarkMode={isDarkMode}>
                 <h3
                   style={{
@@ -1086,6 +1091,7 @@ const AuthorityDashboard = ({
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedAssignIssue.citizenImages.split(',').map((img, idx) => {
                     const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    console.log('Authority Dashboard - Image URL:', imgUrl);
                     return (
                       <img
                         key={idx}
@@ -1101,6 +1107,52 @@ const AuthorityDashboard = ({
                         }}
                         onClick={() => window.open(imgUrl, '_blank')}
                         onError={(e) => {
+                          console.error('Authority Dashboard - Image failed to load:', imgUrl);
+                          e.target.style.display = 'none';
+                        }}
+                        onLoad={() => {
+                          console.log('Authority Dashboard - Image loaded successfully:', imgUrl);
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              </Card>
+            )}
+
+            {/* Also check for 'images' field as fallback */}
+            {(!selectedAssignIssue?.citizenImages || selectedAssignIssue.citizenImages === null || selectedAssignIssue.citizenImages.trim() === '') && selectedAssignIssue?.images && selectedAssignIssue.images.trim() !== '' && (
+              <Card isDarkMode={isDarkMode}>
+                <h3
+                  style={{
+                    fontSize: typography.fontSize.lg,
+                    fontWeight: typography.fontWeight.semibold,
+                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                    marginBottom: spacing.lg,
+                  }}
+                >
+                  Issue Images
+                </h3>
+                <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
+                  {selectedAssignIssue.images.split(',').map((img, idx) => {
+                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    console.log('Authority Dashboard - Fallback Image URL:', imgUrl);
+                    return (
+                      <img
+                        key={idx}
+                        src={imgUrl}
+                        alt="Issue"
+                        style={{
+                          width: '120px',
+                          height: '120px',
+                          objectFit: 'cover',
+                          borderRadius: borderRadius.md,
+                          cursor: 'pointer',
+                          border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
+                        }}
+                        onClick={() => window.open(imgUrl, '_blank')}
+                        onError={(e) => {
+                          console.error('Authority Dashboard - Fallback Image failed to load:', imgUrl);
                           e.target.style.display = 'none';
                         }}
                       />
@@ -1111,7 +1163,7 @@ const AuthorityDashboard = ({
             )}
 
             {/* Completion Images */}
-            {selectedAssignIssue?.completionImages && (
+            {selectedAssignIssue?.completionImages && selectedAssignIssue.completionImages.trim() !== '' && (
               <Card isDarkMode={isDarkMode}>
                 <h3
                   style={{
@@ -1241,6 +1293,81 @@ const AuthorityDashboard = ({
               </Card>
             )}
 
+            {/* Officer Assignment Section */}
+            {!selectedAssignIssue?.assignedOfficer && (
+              <Card isDarkMode={isDarkMode}>
+                <h3
+                  style={{
+                    fontSize: typography.fontSize.lg,
+                    fontWeight: typography.fontWeight.semibold,
+                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                    marginBottom: spacing.lg,
+                  }}
+                >
+                  Assign Officer
+                </h3>
+                <div style={{ marginBottom: spacing.md }}>
+                  <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                    Select Officer
+                  </div>
+                  <select
+                    value={selectedOfficerId}
+                    onChange={(e) => setSelectedOfficerId(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: spacing.sm,
+                      backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[50],
+                      border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
+                      borderRadius: borderRadius.md,
+                      color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                      fontSize: typography.fontSize.base,
+                    }}
+                  >
+                    <option value="">Select an officer...</option>
+                    {filteredOfficers && filteredOfficers.length > 0 ? (
+                      filteredOfficers.map((officer) => {
+                        const recommendation = getOfficerRecommendation(officer);
+                        return (
+                          <option key={officer.id || officer._id} value={officer.id || officer._id}>
+                            {officer.fullName || officer.name} {officer.email ? `(${officer.email})` : ''}
+                            {recommendation ? ` - ${recommendation.badge}` : ''}
+                          </option>
+                        );
+                      })
+                    ) : (
+                      <option value="" disabled>No officers available</option>
+                    )}
+                  </select>
+                </div>
+                <Button
+                  onClick={() => {
+                    if (selectedOfficerId && selectedAssignIssue) {
+                      onAssignOfficer(selectedAssignIssue.issueId || selectedAssignIssue.id, selectedOfficerId);
+                      setSelectedOfficerId('');
+                    }
+                  }}
+                  disabled={!selectedOfficerId || isLoadingAssign}
+                  style={{ width: '100%', padding: `${spacing.md} ${spacing.lg}`, fontSize: typography.fontSize.base }}
+                >
+                  {isLoadingAssign ? 'Assigning...' : 'Assign Officer'}
+                </Button>
+                {filteredOfficers && filteredOfficers.length === 0 && (
+                  <div
+                    style={{
+                      marginTop: spacing.md,
+                      padding: spacing.md,
+                      backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[50],
+                      borderRadius: borderRadius.md,
+                      fontSize: typography.fontSize.sm,
+                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+                    }}
+                  >
+                    No officers available for this area. Create an officer first.
+                  </div>
+                )}
+              </Card>
+            )}
+
             {/* Assigned Officer Details */}
             {selectedAssignIssue?.assignedOfficer && (
               <Card isDarkMode={isDarkMode}>
@@ -1367,6 +1494,78 @@ const AuthorityDashboard = ({
                     "{selectedAssignIssue.citizenRatingComment}"
                   </div>
                 )}
+              </Card>
+            )}
+
+            {/* Work Verification Section */}
+            {selectedAssignIssue?.status === 'COMPLETED' && !selectedAssignIssue?.citizenRating && (
+              <Card isDarkMode={isDarkMode}>
+                <h3
+                  style={{
+                    fontSize: typography.fontSize.lg,
+                    fontWeight: typography.fontWeight.semibold,
+                    color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                    marginBottom: spacing.lg,
+                  }}
+                >
+                  Verify Work
+                </h3>
+                <div style={{ marginBottom: spacing.md }}>
+                  <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                    Action
+                  </div>
+                  <select
+                    value={authorityAction || ''}
+                    onChange={(e) => setAuthorityAction(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: spacing.sm,
+                      backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[50],
+                      border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
+                      borderRadius: borderRadius.md,
+                      color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                      fontSize: typography.fontSize.base,
+                    }}
+                  >
+                    <option value="">Select action...</option>
+                    <option value="VERIFIED">Verify Work</option>
+                    <option value="REJECTED">Reject Work</option>
+                  </select>
+                </div>
+                {authorityAction === 'REJECTED' && (
+                  <div style={{ marginBottom: spacing.md }}>
+                    <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                      Rejection Reason
+                    </div>
+                    <textarea
+                      value={rejectionReason || ''}
+                      onChange={(e) => setRejectionReason(e.target.value)}
+                      placeholder="Please provide a reason for rejection..."
+                      style={{
+                        width: '100%',
+                        padding: spacing.sm,
+                        backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[50],
+                        border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
+                        borderRadius: borderRadius.md,
+                        color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                        fontSize: typography.fontSize.base,
+                        minHeight: '80px',
+                        resize: 'vertical',
+                      }}
+                    />
+                  </div>
+                )}
+                <Button
+                  onClick={() => {
+                    if (authorityAction && selectedAssignIssue) {
+                      onUpdateAuthorityStatus(selectedAssignIssue.issueId || selectedAssignIssue.id, authorityAction, rejectionReason);
+                    }
+                  }}
+                  disabled={!authorityAction || isLoadingAuthorityUpdate}
+                  style={{ width: '100%', padding: `${spacing.md} ${spacing.lg}`, fontSize: typography.fontSize.base }}
+                >
+                  {isLoadingAuthorityUpdate ? 'Processing...' : authorityAction === 'VERIFIED' ? 'Verify Work' : 'Reject Work'}
+                </Button>
               </Card>
             )}
           </div>

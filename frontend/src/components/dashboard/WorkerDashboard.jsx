@@ -71,6 +71,10 @@ const WorkerDashboard = ({
       console.log('Worker Dashboard - Authority Name:', selectedWorkerIssue.authorityName);
       console.log('Worker Dashboard - Issue District:', selectedWorkerIssue.district);
       console.log('Worker Dashboard - Issue Area:', selectedWorkerIssue.area);
+      console.log('Worker Dashboard - Issue keys:', Object.keys(selectedWorkerIssue));
+      console.log('Worker Dashboard - citizenImages:', selectedWorkerIssue.citizenImages);
+      console.log('Worker Dashboard - images:', selectedWorkerIssue.images);
+      console.log('Worker Dashboard - completionImages:', selectedWorkerIssue.completionImages);
     }
   }, [selectedWorkerIssue]);
 
@@ -1533,7 +1537,7 @@ const WorkerDashboard = ({
             </Card>
           )}
 
-          {selectedWorkerIssue?.citizenImages && (
+          {selectedWorkerIssue?.citizenImages && selectedWorkerIssue.citizenImages !== null && selectedWorkerIssue.citizenImages.trim() !== '' && (
             <Card isDarkMode={isDarkMode}>
               <h3
                 style={{
@@ -1548,6 +1552,7 @@ const WorkerDashboard = ({
               <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                 {selectedWorkerIssue.citizenImages.split(',').map((img, idx) => {
                   const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                  console.log('Worker Dashboard - Image URL:', imgUrl);
                   return (
                     <img
                       key={idx}
@@ -1559,6 +1564,89 @@ const WorkerDashboard = ({
                         objectFit: 'cover',
                         borderRadius: borderRadius.sm,
                         cursor: 'pointer',
+                      }}
+                      onClick={() => window.open(imgUrl, '_blank')}
+                      onError={(e) => {
+                        console.error('Worker Dashboard - Image failed to load:', imgUrl);
+                        e.target.style.display = 'none';
+                      }}
+                      onLoad={() => {
+                        console.log('Worker Dashboard - Image loaded successfully:', imgUrl);
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </Card>
+          )}
+
+          {(!selectedWorkerIssue?.citizenImages || selectedWorkerIssue.citizenImages === null || selectedWorkerIssue.citizenImages.trim() === '') && selectedWorkerIssue?.images && selectedWorkerIssue.images.trim() !== '' && (
+            <Card isDarkMode={isDarkMode}>
+              <h3
+                style={{
+                  fontSize: typography.fontSize.lg,
+                  fontWeight: typography.fontWeight.semibold,
+                  color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                  marginBottom: spacing.lg,
+                }}
+              >
+                Original Images
+              </h3>
+              <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
+                {selectedWorkerIssue.images.split(',').map((img, idx) => {
+                  const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                  console.log('Worker Dashboard - Fallback Image URL:', imgUrl);
+                  return (
+                    <img
+                      key={idx}
+                      src={imgUrl}
+                      alt="Citizen upload"
+                      style={{
+                        width: '80px',
+                        height: '80px',
+                        objectFit: 'cover',
+                        borderRadius: borderRadius.sm,
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => window.open(imgUrl, '_blank')}
+                      onError={(e) => {
+                        console.error('Worker Dashboard - Fallback Image failed to load:', imgUrl);
+                        e.target.style.display = 'none';
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </Card>
+          )}
+
+          {selectedWorkerIssue?.completionImages && selectedWorkerIssue.completionImages.trim() !== '' && (
+            <Card isDarkMode={isDarkMode}>
+              <h3
+                style={{
+                  fontSize: typography.fontSize.lg,
+                  fontWeight: typography.fontWeight.semibold,
+                  color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                  marginBottom: spacing.lg,
+                }}
+              >
+                Completion Images
+              </h3>
+              <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
+                {selectedWorkerIssue.completionImages.split(',').map((img, idx) => {
+                  const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                  return (
+                    <img
+                      key={idx}
+                      src={imgUrl}
+                      alt="Completion"
+                      style={{
+                        width: '120px',
+                        height: '120px',
+                        objectFit: 'cover',
+                        borderRadius: borderRadius.md,
+                        cursor: 'pointer',
+                        border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
                       }}
                       onClick={() => window.open(imgUrl, '_blank')}
                       onError={(e) => {

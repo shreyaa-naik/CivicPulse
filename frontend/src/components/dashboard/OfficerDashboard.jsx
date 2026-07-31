@@ -120,6 +120,10 @@ const OfficerDashboard = ({
       const area = selectedOfficerIssue.area || '';
       console.log('Officer Dashboard - Fetching workers for issue:', selectedOfficerIssue.title, 'District:', district, 'Area:', area);
       console.log('Officer Dashboard - Full issue data:', selectedOfficerIssue);
+      console.log('Officer Dashboard - Issue keys:', Object.keys(selectedOfficerIssue));
+      console.log('Officer Dashboard - citizenImages:', selectedOfficerIssue.citizenImages);
+      console.log('Officer Dashboard - images:', selectedOfficerIssue.images);
+      console.log('Officer Dashboard - completionImages:', selectedOfficerIssue.completionImages);
       console.log('Officer Dashboard - Issue assignedOfficer:', selectedOfficerIssue.assignedOfficer);
       console.log('Officer Dashboard - Issue assignedWorker:', selectedOfficerIssue.assignedWorker);
       console.log('Officer Dashboard - Issue status:', selectedOfficerIssue.status);
@@ -995,6 +999,73 @@ const OfficerDashboard = ({
               </Card>
             )}
 
+            {/* Worker Assignment Section */}
+            {!selectedOfficerIssue.assignedWorker && (
+              <Card isDarkMode={isDarkMode} style={{ marginBottom: spacing.lg }}>
+                <h3 style={{ fontSize: typography.fontSize.lg, fontWeight: typography.fontWeight.semibold, color: isDarkMode ? colors.neutral[100] : colors.neutral[900], marginBottom: spacing.lg }}>
+                  Assign Worker
+                </h3>
+                <div style={{ marginBottom: spacing.md }}>
+                  <div style={{ fontSize: typography.fontSize.sm, color: isDarkMode ? colors.neutral[400] : colors.neutral[600], marginBottom: spacing.xs }}>
+                    Select Worker
+                  </div>
+                  <select
+                    value={officerSelectedWorkerId}
+                    onChange={(e) => setOfficerSelectedWorkerId(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: spacing.sm,
+                      backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[50],
+                      border: `1px solid ${isDarkMode ? colors.neutral[700] : colors.neutral[200]}`,
+                      borderRadius: borderRadius.md,
+                      color: isDarkMode ? colors.neutral[100] : colors.neutral[900],
+                      fontSize: typography.fontSize.base,
+                    }}
+                  >
+                    <option value="">Select a worker...</option>
+                    {workersList && workersList.length > 0 ? (
+                      workersList.map((worker) => {
+                        const recommendation = getWorkerRecommendation(worker);
+                        return (
+                          <option key={worker.id || worker._id} value={worker.id || worker._id}>
+                            {worker.fullName || worker.name} {worker.email ? `(${worker.email})` : ''} {worker.area ? `- ${worker.area}` : ''} {recommendation ? ` - ${recommendation.badge}` : ''}
+                          </option>
+                        );
+                      })
+                    ) : (
+                      <option value="" disabled>No workers available</option>
+                    )}
+                  </select>
+                </div>
+                <Button
+                  onClick={() => {
+                    if (officerSelectedWorkerId && selectedOfficerIssue) {
+                      onAssignWorker(selectedOfficerIssue.issueId || selectedOfficerIssue.id, officerSelectedWorkerId);
+                      setOfficerSelectedWorkerId('');
+                    }
+                  }}
+                  disabled={!officerSelectedWorkerId || isLoadingWorkerAssign}
+                  style={{ width: '100%', padding: `${spacing.md} ${spacing.lg}`, fontSize: typography.fontSize.base }}
+                >
+                  {isLoadingWorkerAssign ? 'Assigning...' : 'Assign Worker'}
+                </Button>
+                {workersList && workersList.length === 0 && (
+                  <div
+                    style={{
+                      marginTop: spacing.md,
+                      padding: spacing.md,
+                      backgroundColor: isDarkMode ? colors.neutral[800] : colors.neutral[50],
+                      borderRadius: borderRadius.md,
+                      fontSize: typography.fontSize.sm,
+                      color: isDarkMode ? colors.neutral[400] : colors.neutral[600],
+                    }}
+                  >
+                    No workers available. Create a worker first.
+                  </div>
+                )}
+              </Card>
+            )}
+
             {/* Assigned Worker Details */}
             {selectedOfficerIssue.assignedWorker && (
               <Card isDarkMode={isDarkMode} style={{ marginBottom: spacing.lg }}>
@@ -1035,7 +1106,7 @@ const OfficerDashboard = ({
             )}
 
             {/* Citizen Images */}
-            {selectedOfficerIssue.citizenImages && (
+            {selectedOfficerIssue?.citizenImages && selectedOfficerIssue.citizenImages !== null && selectedOfficerIssue.citizenImages.trim() !== '' && (
               <Card isDarkMode={isDarkMode} style={{ marginBottom: spacing.lg }}>
                 <h3 style={{ fontSize: typography.fontSize.lg, fontWeight: typography.fontWeight.semibold, color: isDarkMode ? colors.neutral[100] : colors.neutral[900], marginBottom: spacing.lg }}>
                   Issue Images
@@ -1043,6 +1114,7 @@ const OfficerDashboard = ({
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedOfficerIssue.citizenImages.split(',').map((img, idx) => {
                     const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    console.log('Officer Dashboard - Image URL:', imgUrl);
                     return (
                       img && (
                         <img
@@ -1058,6 +1130,56 @@ const OfficerDashboard = ({
                             transition: 'transform 0.3s ease',
                           }}
                           onClick={() => window.open(imgUrl, '_blank')}
+                          onError={(e) => {
+                            console.error('Officer Dashboard - Image failed to load:', imgUrl);
+                            e.target.style.display = 'none';
+                          }}
+                          onLoad={() => {
+                            console.log('Officer Dashboard - Image loaded successfully:', imgUrl);
+                          }}
+                          onMouseEnter={(e) => {
+                            e.target.style.transform = 'scale(1.05)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.target.style.transform = 'scale(1)';
+                          }}
+                        />
+                      )
+                    );
+                  })}
+                </div>
+              </Card>
+            )}
+
+            {/* Also check for 'images' field as fallback */}
+            {(!selectedOfficerIssue?.citizenImages || selectedOfficerIssue.citizenImages === null || selectedOfficerIssue.citizenImages.trim() === '') && selectedOfficerIssue?.images && selectedOfficerIssue.images.trim() !== '' && (
+              <Card isDarkMode={isDarkMode} style={{ marginBottom: spacing.lg }}>
+                <h3 style={{ fontSize: typography.fontSize.lg, fontWeight: typography.fontWeight.semibold, color: isDarkMode ? colors.neutral[100] : colors.neutral[900], marginBottom: spacing.lg }}>
+                  Issue Images
+                </h3>
+                <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
+                  {selectedOfficerIssue.images.split(',').map((img, idx) => {
+                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    console.log('Officer Dashboard - Fallback Image URL:', imgUrl);
+                    return (
+                      img && (
+                        <img
+                          key={idx}
+                          src={imgUrl}
+                          alt="Citizen upload"
+                          style={{
+                            width: '150px',
+                            height: '150px',
+                            objectFit: 'cover',
+                            borderRadius: borderRadius.md,
+                            cursor: 'pointer',
+                            transition: 'transform 0.3s ease',
+                          }}
+                          onClick={() => window.open(imgUrl, '_blank')}
+                          onError={(e) => {
+                            console.error('Officer Dashboard - Fallback Image failed to load:', imgUrl);
+                            e.target.style.display = 'none';
+                          }}
                           onMouseEnter={(e) => {
                             e.target.style.transform = 'scale(1.05)';
                           }}
@@ -1073,7 +1195,7 @@ const OfficerDashboard = ({
             )}
 
             {/* Completion Images */}
-            {selectedOfficerIssue.completionImages && (
+            {selectedOfficerIssue?.completionImages && selectedOfficerIssue.completionImages.trim() !== '' && (
               <Card isDarkMode={isDarkMode} style={{ marginBottom: spacing.lg }}>
                 <h3 style={{ fontSize: typography.fontSize.lg, fontWeight: typography.fontWeight.semibold, color: isDarkMode ? colors.neutral[100] : colors.neutral[900], marginBottom: spacing.lg }}>
                   Completion Images

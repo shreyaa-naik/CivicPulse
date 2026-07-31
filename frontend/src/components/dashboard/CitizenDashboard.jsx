@@ -59,6 +59,17 @@ const CitizenDashboard = ({
   const [filterPriority, setFilterPriority] = useState('ALL');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState({
+    title: '',
+    description: '',
+    category: '',
+    priority: '',
+    location: '',
+    district: '',
+    area: '',
+    citizenImages: '',
+  });
 
   const filteredIssues = issuesList.filter((issue) => {
     const matchesSearch =
@@ -70,6 +81,17 @@ const CitizenDashboard = ({
 
     return matchesSearch && matchesStatus && matchesPriority;
   });
+
+  // Debug logging for selected issue
+  useEffect(() => {
+    if (selectedIssue) {
+      console.log('Citizen Dashboard - Selected Issue Object:', selectedIssue);
+      console.log('Citizen Dashboard - Issue keys:', Object.keys(selectedIssue));
+      console.log('Citizen Dashboard - citizenImages:', selectedIssue.citizenImages);
+      console.log('Citizen Dashboard - images:', selectedIssue.images);
+      console.log('Citizen Dashboard - completionImages:', selectedIssue.completionImages);
+    }
+  }, [selectedIssue]);
 
   const stats = {
     total: issuesList.length,
@@ -88,6 +110,506 @@ const CitizenDashboard = ({
     { key: 'priority', label: 'Priority', render: (value) => <PriorityBadge priority={value} /> },
     { key: 'createdAt', label: 'Reported Date', render: (value) => formatDate(value) },
   ];
+
+  const handleEditClick = () => {
+    if (selectedIssue) {
+      console.log('Citizen Dashboard - Opening edit for issue:', selectedIssue);
+      console.log('Citizen Dashboard - Current citizenImages:', selectedIssue.citizenImages);
+      setEditForm({
+        title: selectedIssue.title || '',
+        description: selectedIssue.description || '',
+        category: selectedIssue.category || '',
+        priority: selectedIssue.priority || '',
+        location: selectedIssue.location || '',
+        district: selectedIssue.district || '',
+        area: selectedIssue.area || '',
+        citizenImages: selectedIssue.citizenImages || '',
+      });
+      setIsEditing(true);
+    }
+  };
+
+  const handleEditSubmit = async (e) => {
+    e.preventDefault();
+    
+    let updatedData = { ...editForm };
+    console.log('Citizen Dashboard - Edit form data:', editForm);
+    console.log('Citizen Dashboard - Selected issue:', selectedIssue);
+    console.log('Citizen Dashboard - Existing citizenImages:', selectedIssue?.citizenImages);
+    
+    // Handle image upload if new images were selected
+    if (editForm.newImages && editForm.newImages.length > 0) {
+      try {
+        console.log('Citizen Dashboard - Uploading new images:', editForm.newImages);
+        const uploadFiles = async (files) => {
+          const urls = [];
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const formData = new FormData();
+            formData.append('file', file);
+            const token = localStorage.getItem('token');
+            const response = await fetch('http://localhost:8081/api/uploads', {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${token}`
+              },
+              body: formData
+            });
+            if (response.ok) {
+              const data = await response.json();
+              urls.push(data.url);
+            } else {
+              throw new Error('Image upload failed');
+            }
+          }
+          return urls.join(',');
+        };
+        const imageUrls = await uploadFiles(editForm.newImages);
+        updatedData.citizenImages = imageUrls;
+        console.log('Citizen Dashboard - Updated citizenImages:', imageUrls);
+      } catch (err) {
+        console.error('Citizen Dashboard - Image upload failed:', err);
+        // Keep existing images if upload fails
+        updatedData.citizenImages = selectedIssue?.citizenImages || '';
+      }
+    } else {
+      // Preserve existing images if no new images uploaded
+      updatedData.citizenImages = selectedIssue?.citizenImages || '';
+      console.log('Citizen Dashboard - Preserving existing citizenImages:', updatedData.citizenImages);
+    }
+    
+    // Remove newImages from the data being sent
+    delete updatedData.newImages;
+    
+    console.log('Citizen Dashboard - Final data to send:', updatedData);
+    onEditIssue?.(updatedData);
+    setIsEditing(false);
+  };
+
+  const handleEditCancel = () => {
+    setIsEditing(false);
+    setEditForm({
+      title: '',
+      description: '',
+      category: '',
+      priority: '',
+      location: '',
+      district: '',
+      area: '',
+      citizenImages: '',
+    });
+  };
+
+  const renderEditForm = () => (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <div style={{ marginBottom: spacing.xl }}>
+        <h1
+          style={{
+            fontSize: typography.fontSize['3xl'],
+            fontWeight: typography.fontWeight.bold,
+            background: 'linear-gradient(135deg, #22c55e 0%, #3b82f6 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            marginBottom: spacing.sm,
+          }}
+        >
+          Edit Issue
+        </h1>
+        <p
+          style={{
+            fontSize: typography.fontSize.lg,
+            color: colors.neutral[600],
+          }}
+        >
+          Update the details of your reported issue
+        </p>
+      </div>
+
+      <div
+        style={{
+          padding: spacing.xl,
+          background: 'rgba(255, 255, 255, 0.8)',
+          backdropFilter: 'blur(20px)',
+          borderRadius: '1.5rem',
+          border: '1px solid rgba(34, 197, 94, 0.2)',
+          boxShadow: '0 8px 32px rgba(34, 197, 94, 0.1)',
+        }}
+      >
+        <form onSubmit={handleEditSubmit}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: spacing.lg, marginBottom: spacing.lg }}>
+            <div>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: typography.fontSize.sm,
+                  fontWeight: typography.fontWeight.semibold,
+                  color: '#1e293b',
+                  marginBottom: spacing.xs,
+                }}
+              >
+                Issue Title *
+              </label>
+              <input
+                type="text"
+                value={editForm.title}
+                onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+                required
+                style={{
+                  width: '100%',
+                  padding: '12px 16px',
+                  border: '1px solid rgba(34, 197, 94, 0.3)',
+                  borderRadius: '0.75rem',
+                  fontFamily: typography.fontFamily,
+                  fontSize: typography.fontSize.base,
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  transition: 'all 0.2s ease'
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#22c55e';
+                  e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                  e.target.style.boxShadow = 'none';
+                }}
+              />
+            </div>
+
+            <div>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: typography.fontSize.sm,
+                  fontWeight: typography.fontWeight.semibold,
+                  color: '#1e293b',
+                  marginBottom: spacing.xs,
+                }}
+              >
+                Category *
+              </label>
+              <select
+                value={editForm.category}
+                onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+                required
+                style={{
+                  width: '100%',
+                  padding: '12px 16px',
+                  border: '1px solid rgba(34, 197, 94, 0.3)',
+                  borderRadius: '0.75rem',
+                  fontFamily: typography.fontFamily,
+                  fontSize: typography.fontSize.base,
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  transition: 'all 0.2s ease'
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#22c55e';
+                  e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                  e.target.style.boxShadow = 'none';
+                }}
+              >
+                <option value="ELECTRICITY">Electricity & Power</option>
+                <option value="WATER">Water Supply & Leakages</option>
+                <option value="ROAD">Roads & Potholes</option>
+                <option value="SANITATION">Sanitation & Garbage</option>
+                <option value="OTHER">Other / General Maintenance</option>
+              </select>
+            </div>
+          </div>
+
+          <div style={{ marginBottom: spacing.lg }}>
+            <label
+              style={{
+                display: 'block',
+                fontSize: typography.fontSize.sm,
+                fontWeight: typography.fontWeight.semibold,
+                color: '#1e293b',
+                marginBottom: spacing.xs,
+              }}
+            >
+              Detailed Description *
+            </label>
+            <textarea
+              value={editForm.description}
+              onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+              required
+              rows={4}
+              style={{
+                width: '100%',
+                padding: '12px 16px',
+                border: '1px solid rgba(34, 197, 94, 0.3)',
+                borderRadius: '0.75rem',
+                fontFamily: typography.fontFamily,
+                fontSize: typography.fontSize.base,
+                resize: 'vertical',
+                background: 'rgba(255, 255, 255, 0.9)',
+                transition: 'all 0.2s ease'
+              }}
+              onFocus={(e) => {
+                e.target.style.borderColor = '#22c55e';
+                e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                e.target.style.boxShadow = 'none';
+              }}
+            />
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: spacing.lg, marginBottom: spacing.lg }}>
+            <div>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: typography.fontSize.sm,
+                  fontWeight: typography.fontWeight.semibold,
+                  color: '#1e293b',
+                  marginBottom: spacing.xs,
+                }}
+              >
+                Location Address *
+              </label>
+              <input
+                type="text"
+                value={editForm.location}
+                onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
+                required
+                style={{
+                  width: '100%',
+                  padding: '12px 16px',
+                  border: '1px solid rgba(34, 197, 94, 0.3)',
+                  borderRadius: '0.75rem',
+                  fontFamily: typography.fontFamily,
+                  fontSize: typography.fontSize.base,
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  transition: 'all 0.2s ease'
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#22c55e';
+                  e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                  e.target.style.boxShadow = 'none';
+                }}
+              />
+            </div>
+
+            <div>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: typography.fontSize.sm,
+                  fontWeight: typography.fontWeight.semibold,
+                  color: '#1e293b',
+                  marginBottom: spacing.xs,
+                }}
+              >
+                District *
+              </label>
+              <input
+                type="text"
+                value={editForm.district}
+                onChange={(e) => setEditForm({ ...editForm, district: e.target.value })}
+                required
+                style={{
+                  width: '100%',
+                  padding: '12px 16px',
+                  border: '1px solid rgba(34, 197, 94, 0.3)',
+                  borderRadius: '0.75rem',
+                  fontFamily: typography.fontFamily,
+                  fontSize: typography.fontSize.base,
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  transition: 'all 0.2s ease'
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#22c55e';
+                  e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                  e.target.style.boxShadow = 'none';
+                }}
+              />
+            </div>
+
+            <div>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: typography.fontSize.sm,
+                  fontWeight: typography.fontWeight.semibold,
+                  color: '#1e293b',
+                  marginBottom: spacing.xs,
+                }}
+              >
+                Area
+              </label>
+              <input
+                type="text"
+                value={editForm.area}
+                onChange={(e) => setEditForm({ ...editForm, area: e.target.value })}
+                style={{
+                  width: '100%',
+                  padding: '12px 16px',
+                  border: '1px solid rgba(34, 197, 94, 0.3)',
+                  borderRadius: '0.75rem',
+                  fontFamily: typography.fontFamily,
+                  fontSize: typography.fontSize.base,
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  transition: 'all 0.2s ease'
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#22c55e';
+                  e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                  e.target.style.boxShadow = 'none';
+                }}
+              />
+            </div>
+          </div>
+
+          <div style={{ marginBottom: spacing.lg }}>
+            <label
+              style={{
+                display: 'block',
+                fontSize: typography.fontSize.sm,
+                fontWeight: typography.fontWeight.semibold,
+                color: '#1e293b',
+                marginBottom: spacing.xs,
+              }}
+            >
+              Supporting Images (Optional)
+            </label>
+            <input
+              type="file"
+              name="images"
+              multiple
+              accept="image/*"
+              onChange={(e) => {
+                const files = Array.from(e.target.files);
+                console.log('Citizen Dashboard - Files selected:', files);
+                console.log('Citizen Dashboard - Number of files:', files.length);
+                setEditForm({ ...editForm, newImages: files });
+              }}
+              style={{
+                width: '100%',
+                padding: '12px 16px',
+                border: '1px solid rgba(34, 197, 94, 0.3)',
+                borderRadius: '0.75rem',
+                fontFamily: typography.fontFamily,
+                fontSize: typography.fontSize.base,
+                background: 'rgba(255, 255, 255, 0.9)',
+              }}
+            />
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: spacing.lg, marginBottom: spacing.lg }}>
+            <div>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: typography.fontSize.sm,
+                  fontWeight: typography.fontWeight.semibold,
+                  color: '#1e293b',
+                  marginBottom: spacing.xs,
+                }}
+              >
+                Priority *
+              </label>
+              <select
+                value={editForm.priority}
+                onChange={(e) => setEditForm({ ...editForm, priority: e.target.value })}
+                required
+                style={{
+                  width: '100%',
+                  padding: '12px 16px',
+                  border: '1px solid rgba(34, 197, 94, 0.3)',
+                  borderRadius: '0.75rem',
+                  fontFamily: typography.fontFamily,
+                  fontSize: typography.fontSize.base,
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  transition: 'all 0.2s ease'
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#22c55e';
+                  e.target.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.1)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                  e.target.style.boxShadow = 'none';
+                }}
+              >
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+                <option value="CRITICAL">Critical</option>
+              </select>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: spacing.md, marginTop: spacing.xl }}>
+            <button
+              type="submit"
+              style={{
+                padding: `${spacing.md} ${spacing.xl}`,
+                background: 'linear-gradient(135deg, #22c55e, #3b82f6)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '0.75rem',
+                fontSize: typography.fontSize.base,
+                fontWeight: typography.fontWeight.semibold,
+                cursor: 'pointer',
+                transition: 'all 0.3s ease',
+                boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.transform = 'translateY(-2px)';
+                e.target.style.boxShadow = '0 6px 20px rgba(34, 197, 94, 0.4)';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.transform = 'translateY(0)';
+                e.target.style.boxShadow = '0 4px 15px rgba(34, 197, 94, 0.3)';
+              }}
+            >
+              Save Changes
+            </button>
+            <button
+              type="button"
+              onClick={handleEditCancel}
+              style={{
+                padding: `${spacing.md} ${spacing.xl}`,
+                background: 'rgba(255, 255, 255, 0.9)',
+                color: '#1e293b',
+                border: '1px solid rgba(34, 197, 94, 0.3)',
+                borderRadius: '0.75rem',
+                fontSize: typography.fontSize.base,
+                fontWeight: typography.fontWeight.semibold,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.backgroundColor = 'rgba(34, 197, 94, 0.1)';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </motion.div>
+  );
 
   const renderOverview = () => (
     <motion.div
@@ -1453,7 +1975,11 @@ const CitizenDashboard = ({
     </motion.div>
   );
 
-  const renderIssueDetails = () => (
+  const renderIssueDetails = () => {
+    if (isEditing) {
+      return renderEditForm();
+    }
+    return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -1507,7 +2033,7 @@ const CitizenDashboard = ({
         {selectedIssue?.status !== 'VERIFIED' && selectedIssue?.status !== 'REJECTED' && (
           <div style={{ display: 'flex', gap: spacing.md }}>
             <button
-              onClick={() => onEditIssue?.()}
+              onClick={handleEditClick}
               style={{
                 padding: `${spacing.md} ${spacing.xl}`,
                 background: 'rgba(255, 255, 255, 0.9)',
@@ -1894,13 +2420,11 @@ const CitizenDashboard = ({
               </div>
             )}
 
-            {selectedIssue?.citizenImages && (
+            {selectedIssue?.citizenImages && selectedIssue.citizenImages !== null && selectedIssue.citizenImages.trim() !== '' && (
               <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: '1px solid rgba(34, 197, 94, 0.2)' }}>
                 <div
                   style={{
-                    fontSize: typography.fontSize.sm,
-                    color: colors.neutral[600],
-                    marginBottom: spacing.sm,
+                    fontSize: typography.fontSize.lg,
                     fontWeight: typography.fontWeight.semibold
                   }}
                 >
@@ -1909,28 +2433,67 @@ const CitizenDashboard = ({
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedIssue.citizenImages.split(',').map((img, idx) => {
                     const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    console.log('Citizen Dashboard - Image URL:', imgUrl);
                     return (
                       <img
                         key={idx}
                         src={imgUrl}
-                        alt="Citizen upload"
+                        alt="Issue"
                         style={{
-                          width: '80px',
-                          height: '80px',
+                          width: '100px',
+                          height: '100px',
                           objectFit: 'cover',
-                          borderRadius: borderRadius.lg,
+                          borderRadius: borderRadius.md,
                           cursor: 'pointer',
-                          transition: 'all 0.2s ease'
+                          border: '1px solid rgba(34, 197, 94, 0.3)',
                         }}
                         onClick={() => window.open(imgUrl, '_blank')}
                         onError={(e) => {
+                          console.error('Citizen Dashboard - Image failed to load:', imgUrl);
                           e.target.style.display = 'none';
                         }}
-                        onMouseEnter={(e) => {
-                          e.target.style.transform = 'scale(1.05)';
+                        onLoad={() => {
+                          console.log('Citizen Dashboard - Image loaded successfully:', imgUrl);
                         }}
-                        onMouseLeave={(e) => {
-                          e.target.style.transform = 'scale(1)';
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Also check for 'images' field as fallback */}
+            {(!selectedIssue?.citizenImages || selectedIssue.citizenImages === null || selectedIssue.citizenImages.trim() === '') && selectedIssue?.images && selectedIssue.images.trim() !== '' && (
+              <div style={{ marginTop: spacing.xl, paddingTop: spacing.xl, borderTop: '1px solid rgba(34, 197, 94, 0.2)' }}>
+                <div
+                  style={{
+                    fontSize: typography.fontSize.lg,
+                    fontWeight: typography.fontWeight.semibold
+                  }}
+                >
+                  Uploaded Images
+                </div>
+                <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
+                  {selectedIssue.images.split(',').map((img, idx) => {
+                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    console.log('Citizen Dashboard - Fallback Image URL:', imgUrl);
+                    return (
+                      <img
+                        key={idx}
+                        src={imgUrl}
+                        alt="Issue"
+                        style={{
+                          width: '100px',
+                          height: '100px',
+                          objectFit: 'cover',
+                          borderRadius: borderRadius.md,
+                          cursor: 'pointer',
+                          border: '1px solid rgba(34, 197, 94, 0.3)',
+                        }}
+                        onClick={() => window.open(imgUrl, '_blank')}
+                        onError={(e) => {
+                          console.error('Citizen Dashboard - Fallback Image failed to load:', imgUrl);
+                          e.target.style.display = 'none';
                         }}
                       />
                     );
@@ -2246,6 +2809,7 @@ const CitizenDashboard = ({
       </div>
     </motion.div>
   );
+};
 
   const renderProfile = () => (
     <motion.div
