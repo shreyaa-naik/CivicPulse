@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-
-const DEFAULT_BASE_URL = 'http://localhost:8081';
+import { API_BASE_URL } from '../config/api';
 
 function normalizeImages(images) {
   if (!Array.isArray(images)) return [];
@@ -22,8 +21,8 @@ function normalizeImages(images) {
 function resolveImageUrl(src) {
   if (!src) return '';
   if (/^https?:\/\//i.test(src)) return src;
-  if (src.startsWith('/')) return `${DEFAULT_BASE_URL}${src}`;
-  return `${DEFAULT_BASE_URL}/${src.replace(/^\/+/, '')}`;
+  if (src.startsWith('/')) return `${API_BASE_URL}${src}`;
+  return `${API_BASE_URL}/${src.replace(/^\/+/, '')}`;
 }
 
 export default function ImageLightbox({

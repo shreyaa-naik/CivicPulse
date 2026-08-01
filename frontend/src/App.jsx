@@ -6,6 +6,7 @@ import CitizenDashboard from './components/dashboard/CitizenDashboard';
 import AuthorityDashboard from './components/dashboard/AuthorityDashboard';
 import OfficerDashboard from './components/dashboard/OfficerDashboard';
 import WorkerDashboard from './components/dashboard/WorkerDashboard';
+import { API_BASE_URL } from './config/api';
 
 function App() {
   console.log('App component rendering');
@@ -300,7 +301,7 @@ function App() {
 
   // Notification API Calls
   const fetchNotifications = () => {
-    fetch('http://localhost:8081/api/notifications', {
+    fetch(`${API_BASE_URL}/api/notifications`, {
       headers: { 'Authorization': `Bearer ${user.token}` },
     })
       .then(res => res.json())
@@ -309,7 +310,7 @@ function App() {
   };
 
   const fetchUnreadCount = () => {
-    fetch('http://localhost:8081/api/notifications/unread-count', {
+    fetch(`${API_BASE_URL}/api/notifications/unread-count`, {
       headers: { 'Authorization': `Bearer ${user.token}` },
     })
       .then(res => res.json())
@@ -318,7 +319,7 @@ function App() {
   };
 
   const markAsRead = (notificationId) => {
-    fetch(`http://localhost:8081/api/notifications/${notificationId}/read`, {
+    fetch(`${API_BASE_URL}/api/notifications/${notificationId}/read`, {
       method: 'PUT',
       headers: { 'Authorization': `Bearer ${user.token}` },
     })
@@ -330,7 +331,7 @@ function App() {
   };
 
   const markAllAsRead = () => {
-    fetch('http://localhost:8081/api/notifications/read-all', {
+    fetch(`${API_BASE_URL}/api/notifications/read-all`, {
       method: 'PUT',
       headers: { 'Authorization': `Bearer ${user.token}` },
     })
@@ -342,7 +343,7 @@ function App() {
   };
 
   const clearAllNotifications = () => {
-    fetch('http://localhost:8081/api/notifications', {
+    fetch(`${API_BASE_URL}/api/notifications`, {
       method: 'DELETE',
       headers: { 'Authorization': `Bearer ${user.token}` },
     })
@@ -399,7 +400,7 @@ function App() {
     setAuthError('');
     setAuthSuccess('');
 
-    fetch('http://localhost:8081/api/auth/login', {
+    fetch(`${API_BASE_URL}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(loginForm),
@@ -448,7 +449,7 @@ function App() {
     setAuthError('');
     setAuthSuccess('');
 
-    fetch('http://localhost:8081/api/auth/register', {
+    fetch(`${API_BASE_URL}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(registerForm),
@@ -489,7 +490,7 @@ function App() {
     setIsLoading(true);
     setActionError('');
 
-    fetch('http://localhost:8081/api/issues/my', {
+    fetch(`${API_BASE_URL}/api/issues/my`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${user.token}`,
@@ -516,7 +517,7 @@ function App() {
     setIsLoading(true);
     setActionError('');
 
-    fetch(`http://localhost:8081/api/issues/${id}`, {
+    fetch(`${API_BASE_URL}/api/issues/${id}`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${user.token}`,
@@ -566,7 +567,7 @@ function App() {
       citizenImages: citizenImages,
     };
 
-    fetch('http://localhost:8081/api/issues', {
+    fetch(`${API_BASE_URL}/api/issues`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -606,7 +607,7 @@ function App() {
       priority: editForm.priority,
     };
 
-    fetch(`http://localhost:8081/api/issues/${selectedIssueId}`, {
+    fetch(`${API_BASE_URL}/api/issues/${selectedIssueId}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -638,7 +639,7 @@ function App() {
     setActionError('');
     setActionSuccess('');
 
-    fetch(`http://localhost:8081/api/issues/${selectedIssueId}`, {
+    fetch(`${API_BASE_URL}/api/issues/${selectedIssueId}`, {
       method: 'DELETE',
       headers: {
         'Authorization': `Bearer ${user.token}`,
@@ -673,7 +674,7 @@ function App() {
     setActionSuccess('');
 
     try {
-      const res = await fetch(`http://localhost:8081/api/issues/${selectedIssueId}`, {
+      const res = await fetch(`${API_BASE_URL}/api/issues/${selectedIssueId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -705,7 +706,7 @@ function App() {
     if (!user) return;
     setIsLoadingIssues(true);
     setActionError('');
-    fetch('http://localhost:8081/api/issues/all', {
+    fetch(`${API_BASE_URL}/api/issues/all`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${user.token}`,
@@ -730,7 +731,7 @@ function App() {
   const fetchOfficers = () => {
     if (!user) return;
     setIsLoadingOfficers(true);
-    fetch('http://localhost:8081/api/users/by-role?role=OFFICER', {
+    fetch(`${API_BASE_URL}/api/users/by-role?role=OFFICER`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${user.token}`,
@@ -755,8 +756,8 @@ function App() {
   const fetchOfficersByArea = (district, area) => {
     if (!user) return;
     const url = area
-      ? `http://localhost:8081/api/users/officers-by-area?district=${encodeURIComponent(district)}&area=${encodeURIComponent(area)}`
-      : `http://localhost:8081/api/users/officers-by-area?district=${encodeURIComponent(district)}`;
+      ? `${API_BASE_URL}/api/users/officers-by-area?district=${encodeURIComponent(district)}&area=${encodeURIComponent(area)}`
+      : `${API_BASE_URL}/api/users/officers-by-area?district=${encodeURIComponent(district)}`;
 
     fetch(url, {
       method: 'GET',
@@ -783,8 +784,8 @@ function App() {
   const fetchWorkersByArea = (district, area) => {
     if (!user) return;
     const url = area
-      ? `http://localhost:8081/api/users/workers-by-area?district=${encodeURIComponent(district)}&area=${encodeURIComponent(area)}`
-      : `http://localhost:8081/api/users/workers-by-area?district=${encodeURIComponent(district)}`;
+      ? `${API_BASE_URL}/api/users/workers-by-area?district=${encodeURIComponent(district)}&area=${encodeURIComponent(area)}`
+      : `${API_BASE_URL}/api/users/workers-by-area?district=${encodeURIComponent(district)}`;
 
     fetch(url, {
       method: 'GET',
@@ -811,7 +812,7 @@ function App() {
     if (!user) return;
     console.log('fetchWorkersWithDetails called - User district:', user.district, 'User area:', user.area);
     // Use the new officer-workers endpoint that filters by logged-in Officer's district
-    const url = 'http://localhost:8081/api/users/officer-workers';
+    const url = `${API_BASE_URL}/api/users/officer-workers`;
 
     fetch(url, {
       method: 'GET',
@@ -846,7 +847,7 @@ function App() {
     setActionError('');
     setActionSuccess('');
 
-    fetch('http://localhost:8081/api/issues/assign-officer', {
+    fetch(`${API_BASE_URL}/api/issues/assign-officer`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -890,7 +891,7 @@ function App() {
     setActionError('');
     setActionSuccess('');
 
-    fetch(`http://localhost:8081/api/issues/${issueId}/authority-status`, {
+    fetch(`${API_BASE_URL}/api/issues/${issueId}/authority-status`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -925,7 +926,7 @@ function App() {
   const fetchIssueTimeline = (issueId) => {
     if (!user) return;
     setIsLoadingTimeline(true);
-    fetch(`http://localhost:8081/api/issues/${issueId}/timeline`, {
+    fetch(`${API_BASE_URL}/api/issues/${issueId}/timeline`, {
       method: 'GET',
       headers: { 'Authorization': `Bearer ${user.token}` },
     })
@@ -945,7 +946,7 @@ function App() {
   const fetchDashboardStats = () => {
     if (!user || user.role !== 'AUTHORITY') return;
     setIsLoadingDashboardStats(true);
-    fetch('http://localhost:8081/api/issues/dashboard-stats', {
+    fetch(`${API_BASE_URL}/api/issues/dashboard-stats`, {
       method: 'GET',
       headers: { 'Authorization': `Bearer ${user.token}` },
     })
@@ -967,7 +968,7 @@ function App() {
     if (!user) return;
     setIsLoadingWorkerIssues(true);
     setActionError('');
-    fetch('http://localhost:8081/api/issues/worker', {
+    fetch(`${API_BASE_URL}/api/issues/worker`, {
       method: 'GET',
       headers: { 'Authorization': `Bearer ${user.token}` },
     })
@@ -992,7 +993,7 @@ function App() {
     setActionError('');
     setActionSuccess('');
 
-    fetch(`http://localhost:8081/api/issues/${issueId}/worker-status`, {
+    fetch(`${API_BASE_URL}/api/issues/${issueId}/worker-status`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -1028,7 +1029,7 @@ function App() {
       const file = filesList[i];
       const formData = new FormData();
       formData.append('file', file);
-      const response = await fetch('http://localhost:8081/api/uploads', {
+      const response = await fetch(`${API_BASE_URL}/api/uploads`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${user.token}`
@@ -1053,7 +1054,7 @@ function App() {
     setActionSuccess('');
     try {
       const imageUrls = await uploadFiles(files);
-      const res = await fetch(`http://localhost:8081/api/issues/${issueId}/complete`, {
+      const res = await fetch(`${API_BASE_URL}/api/issues/${issueId}/complete`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -1093,7 +1094,7 @@ function App() {
     setActionSuccess('');
     try {
       const imageUrls = await uploadFiles(files);
-      const res = await fetch(`http://localhost:8081/api/issues/${issueId}/escalate`, {
+      const res = await fetch(`${API_BASE_URL}/api/issues/${issueId}/escalate`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -1131,7 +1132,7 @@ function App() {
     if (!user) return;
     setIsLoadingOfficerIssues(true);
     setActionError('');
-    fetch('http://localhost:8081/api/issues/assigned', {
+    fetch(`${API_BASE_URL}/api/issues/assigned`, {
       method: 'GET',
       headers: { 'Authorization': `Bearer ${user.token}` },
     })
@@ -1154,7 +1155,7 @@ function App() {
   const fetchWorkers = () => {
     if (!user) return;
     setIsLoadingWorkers(true);
-    fetch('http://localhost:8081/api/users/by-role?role=WORKER', {
+    fetch(`${API_BASE_URL}/api/users/by-role?role=WORKER`, {
       method: 'GET',
       headers: { 'Authorization': `Bearer ${user.token}` },
     })
@@ -1179,7 +1180,7 @@ function App() {
     setIsLoadingWorkerAssign(true);
     setActionError('');
     setActionSuccess('');
-    fetch('http://localhost:8081/api/issues/assign-worker', {
+    fetch(`${API_BASE_URL}/api/issues/assign-worker`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -1224,7 +1225,7 @@ function App() {
     setActionSuccess('');
 
     try {
-      const res = await fetch(`http://localhost:8081/api/issues/${issueId}/rating`, {
+      const res = await fetch(`${API_BASE_URL}/api/issues/${issueId}/rating`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

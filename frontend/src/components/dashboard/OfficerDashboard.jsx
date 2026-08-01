@@ -17,6 +17,7 @@ import Table from '../ui/Table';
 import NotificationBell from '../ui/NotificationBell';
 import ThemeToggle from '../ThemeToggle';
 import Timeline from '../ui/Timeline';
+import { API_BASE_URL } from '../../config/api';
 
 const OfficerDashboard = ({
   user,
@@ -76,7 +77,7 @@ const OfficerDashboard = ({
     
     setIsCreatingWorker(true);
     try {
-      const response = await fetch('http://localhost:8081/api/users/worker', {
+      const response = await fetch(`${API_BASE_URL}/api/users/worker`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1113,7 +1114,7 @@ const OfficerDashboard = ({
                 </h3>
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedOfficerIssue.citizenImages.split(',').map((img, idx) => {
-                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `${API_BASE_URL}${img.trim()}`;
                     console.log('Officer Dashboard - Image URL:', imgUrl);
                     return (
                       img && (
@@ -1159,7 +1160,7 @@ const OfficerDashboard = ({
                 </h3>
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedOfficerIssue.images.split(',').map((img, idx) => {
-                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `${API_BASE_URL}${img.trim()}`;
                     console.log('Officer Dashboard - Fallback Image URL:', imgUrl);
                     return (
                       img && (
@@ -1202,7 +1203,7 @@ const OfficerDashboard = ({
                 </h3>
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedOfficerIssue.completionImages.split(',').map((img, idx) => {
-                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `${API_BASE_URL}${img.trim()}`;
                     return (
                       img && (
                         <img

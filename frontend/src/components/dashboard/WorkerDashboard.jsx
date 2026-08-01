@@ -17,6 +17,7 @@ import Table from '../ui/Table';
 import NotificationBell from '../ui/NotificationBell';
 import ThemeToggle from '../ThemeToggle';
 import Timeline from '../ui/Timeline';
+import { API_BASE_URL } from '../../config/api';
 
 const WorkerDashboard = ({
   user,
@@ -1551,7 +1552,7 @@ const WorkerDashboard = ({
               </h3>
               <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                 {selectedWorkerIssue.citizenImages.split(',').map((img, idx) => {
-                  const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                  const imgUrl = img.trim().startsWith('http') ? img.trim() : `${API_BASE_URL}${img.trim()}`;
                   console.log('Worker Dashboard - Image URL:', imgUrl);
                   return (
                     <img
@@ -1594,7 +1595,7 @@ const WorkerDashboard = ({
               </h3>
               <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                 {selectedWorkerIssue.images.split(',').map((img, idx) => {
-                  const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                  const imgUrl = img.trim().startsWith('http') ? img.trim() : `${API_BASE_URL}${img.trim()}`;
                   console.log('Worker Dashboard - Fallback Image URL:', imgUrl);
                   return (
                     <img
@@ -1634,7 +1635,7 @@ const WorkerDashboard = ({
               </h3>
               <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                 {selectedWorkerIssue.completionImages.split(',').map((img, idx) => {
-                  const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                  const imgUrl = img.trim().startsWith('http') ? img.trim() : `${API_BASE_URL}${img.trim()}`;
                   return (
                     <img
                       key={idx}

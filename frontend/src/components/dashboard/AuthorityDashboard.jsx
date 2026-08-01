@@ -18,6 +18,7 @@ import NotificationBell from '../ui/NotificationBell';
 import ThemeToggle from '../ThemeToggle';
 import Rating from '../ui/Rating';
 import Timeline from '../ui/Timeline';
+import { API_BASE_URL } from '../../config/api';
 
 const AuthorityDashboard = ({
   user,
@@ -89,7 +90,7 @@ const AuthorityDashboard = ({
     
     setIsCreatingOfficer(true);
     try {
-      const response = await fetch('http://localhost:8081/api/users/officer', {
+      const response = await fetch(`${API_BASE_URL}/api/users/officer`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1090,7 +1091,7 @@ const AuthorityDashboard = ({
                 </h3>
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedAssignIssue.citizenImages.split(',').map((img, idx) => {
-                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `${API_BASE_URL}${img.trim()}`;
                     console.log('Authority Dashboard - Image URL:', imgUrl);
                     return (
                       <img
@@ -1135,7 +1136,7 @@ const AuthorityDashboard = ({
                 </h3>
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedAssignIssue.images.split(',').map((img, idx) => {
-                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `${API_BASE_URL}${img.trim()}`;
                     console.log('Authority Dashboard - Fallback Image URL:', imgUrl);
                     return (
                       <img
@@ -1177,7 +1178,7 @@ const AuthorityDashboard = ({
                 </h3>
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedAssignIssue.completionImages.split(',').map((img, idx) => {
-                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `${API_BASE_URL}${img.trim()}`;
                     return (
                       <img
                         key={idx}

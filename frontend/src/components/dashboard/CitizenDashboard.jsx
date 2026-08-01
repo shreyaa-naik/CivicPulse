@@ -18,6 +18,7 @@ import EmptyState from '../ui/EmptyState';
 import Table from '../ui/Table';
 import NotificationBell from '../ui/NotificationBell';
 import ThemeToggle from '../ThemeToggle';
+import { API_BASE_URL } from '../../config/api';
 
 const CitizenDashboard = ({
   user,
@@ -148,7 +149,7 @@ const CitizenDashboard = ({
             const formData = new FormData();
             formData.append('file', file);
             const token = localStorage.getItem('token');
-            const response = await fetch('http://localhost:8081/api/uploads', {
+            const response = await fetch(`${API_BASE_URL}/api/uploads`, {
               method: 'POST',
               headers: {
                 'Authorization': `Bearer ${token}`
@@ -2432,7 +2433,7 @@ const CitizenDashboard = ({
                 </div>
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedIssue.citizenImages.split(',').map((img, idx) => {
-                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `${API_BASE_URL}${img.trim()}`;
                     console.log('Citizen Dashboard - Image URL:', imgUrl);
                     return (
                       <img
@@ -2475,7 +2476,7 @@ const CitizenDashboard = ({
                 </div>
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedIssue.images.split(',').map((img, idx) => {
-                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `${API_BASE_URL}${img.trim()}`;
                     console.log('Citizen Dashboard - Fallback Image URL:', imgUrl);
                     return (
                       <img
@@ -2516,7 +2517,7 @@ const CitizenDashboard = ({
                 </div>
                 <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
                   {selectedIssue.completionImages.split(',').map((img, idx) => {
-                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `http://localhost:8081${img.trim()}`;
+                    const imgUrl = img.trim().startsWith('http') ? img.trim() : `${API_BASE_URL}${img.trim()}`;
                     return (
                       <img
                         key={idx}
