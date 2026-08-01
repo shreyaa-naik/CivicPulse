@@ -47,16 +47,18 @@ public class SecurityConfig {
 
                 CorsConfiguration configuration = new CorsConfiguration();
 
-                configuration.setAllowedOrigins(
-                                Arrays.asList("http://localhost:5173", "http://localhost:5174", "http://localhost:5175", "https://civic-pulse-pi-opal.vercel.app"));
+                configuration.setAllowedOriginPatterns(
+                                Arrays.asList("http://localhost:*", "https://civic-pulse-pi-opal.vercel.app"));
 
                 configuration.setAllowedMethods(
-                                Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                                Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
 
                 configuration.setAllowedHeaders(
-                                Arrays.asList("Authorization", "Content-Type"));
+                                Arrays.asList("*"));
 
                 configuration.setAllowCredentials(true);
+
+                configuration.setMaxAge(3600L);
 
                 UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
