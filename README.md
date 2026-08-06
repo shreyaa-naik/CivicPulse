@@ -5,7 +5,7 @@ A comprehensive civic issue reporting and management platform that connects citi
 ![CivicPulse](https://img.shields.io/badge/CivicPulse-v1.0-blue)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.0-green)
 ![React](https://img.shields.io/badge/React-18-blue)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+![License](https://img.shields.io/badge/License-Educational-yellow)
 
 ## 🌟 Live Demo
 
@@ -373,13 +373,10 @@ Contributions are welcome! Please follow these steps:
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
-## 📝 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
 
 ## 👨‍💻 Author
 
-**Shreyaa Naik**
+**Shreyaa**
 
 ## 🙏 Acknowledgments
 
